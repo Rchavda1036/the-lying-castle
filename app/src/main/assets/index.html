@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>The Lying Castle</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="app">
+
+    <!-- ==================== LOGIN SCREEN ==================== -->
+    <section id="screen-login" class="screen active">
+      <div class="login-backdrop"></div>
+      <div class="login-vignette"></div>
+      <div class="login-layout">
+        <div class="login-brand">
+          <div class="brand-kicker">10 SENTIENT CASTLES • 360 TRICKS</div>
+          <h1 class="brand-title">The Lying<br /><span>Castle</span></h1>
+          <p class="brand-sub">Don’t trust the signs. Don’t trust the spikes. Don’t even trust Settings.</p>
+        </div>
+
+        <div class="login-card glass-panel">
+          <h2 class="card-title">Explorer Sign In</h2>
+          <div class="form-group">
+            <label for="login-user">Username</label>
+            <input id="login-user" class="tv-focus" type="text" placeholder="Enter username or email" autocomplete="off" />
+          </div>
+          <div class="form-group">
+            <label for="login-pass">Password</label>
+            <input id="login-pass" class="tv-focus" type="password" placeholder="Enter password" autocomplete="off" />
+          </div>
+          <div id="login-error" class="login-error"></div>
+          <button id="btn-login" class="btn btn-gold tv-focus">Login</button>
+          <button id="btn-guest" class="btn btn-ghost tv-focus">Skip / Play as Guest</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== WORLD MAP (10 CASTLES) ==================== -->
+    <section id="screen-map" class="screen">
+      <header class="topbar">
+        <div class="topbar-left">
+          <span class="logo-mini">🏰 The Lying Castle</span>
+          <span id="map-crown-badge" class="crown-badge hidden">👑 SUPERACCESS</span>
+        </div>
+        <div class="topbar-right">
+          <span id="map-gem-total" class="stat-pill">💎 0 / 36</span>
+          <span id="map-user-pill" class="stat-pill user-pill">Guest</span>
+          <button id="btn-map-settings" class="icon-btn tv-focus" title="Settings">⚙</button>
+        </div>
+      </header>
+
+      <div class="map-hero">
+        <div class="map-heading">Choose a Castle</div>
+        <div class="map-subtitle">10 Castles × 36 Stages = 360 Handcrafted Puzzles &amp; Lies</div>
+      </div>
+
+      <div id="castle-grid" class="castle-grid"></div>
+    </section>
+
+    <!-- ==================== STAGE SELECT (36 STAGES) ==================== -->
+    <section id="screen-stages" class="screen">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="btn-stages-back" class="btn btn-sm btn-ghost tv-focus">← Castles</button>
+          <span id="stages-title" class="logo-mini">Castle 1: The Welcome Keep</span>
+          <span id="stages-crown-badge" class="crown-badge hidden">👑 SUPERACCESS</span>
+        </div>
+        <div class="topbar-right">
+          <span id="stages-gem-pill" class="stat-pill">💎 0 / 36</span>
+          <span id="stages-hint-pill" class="stat-pill">💡 3</span>
+          <button id="btn-stages-settings" class="icon-btn tv-focus" title="Settings">⚙</button>
+        </div>
+      </header>
+
+      <div id="stage-grid" class="stage-grid"></div>
+    </section>
+
+    <!-- ==================== GAMEPLAY SCREEN ==================== -->
+    <section id="screen-game" class="screen">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Top HUD -->
+      <div id="game-hud" class="game-hud">
+        <div class="hud-left">
+          <button id="btn-hud-stages" class="hud-btn tv-focus" title="Stages">←</button>
+          <div class="hud-stage-info">
+            <span id="hud-stage-num" class="hud-num">1-1</span>
+            <span id="hud-stage-title" class="hud-title">Welcome, Definitely Safe</span>
+          </div>
+          <span id="hud-deaths" class="hud-chip">💀 0</span>
+          <span id="hud-gem" class="hud-chip gem-chip">◇</span>
+          <span id="hud-gear-carried" class="hud-chip gear-carried hidden">⚙ GEAR</span>
+        </div>
+
+        <div class="hud-right">
+          <button id="btn-hud-hint" class="hud-btn hint-btn tv-focus" title="Hint (Y)">
+            💡 <span id="hud-hint-count">3</span>
+          </button>
+          <button id="btn-hud-restart" class="hud-btn tv-focus" title="Restart (R)">↻</button>
+          <button id="btn-hud-settings" class="hud-btn tv-focus" title="Settings (Start)">⚙</button>
+        </div>
+      </div>
+
+      <!-- Castle Narrator Banner -->
+      <div id="narrator-banner" class="narrator-banner hidden">
+        <span class="narrator-tag">CASTLE</span>
+        <span id="narrator-text"></span>
+      </div>
+
+      <!-- Toast Notification -->
+      <div id="toast" class="toast hidden"></div>
+
+      <!-- Touch Controls (auto-hidden on Android TV / Gamepad) -->
+      <div id="touch-controls" class="touch-controls">
+        <div class="touch-left">
+          <button id="tc-left" class="tc-btn" aria-label="Move Left">◀</button>
+          <button id="tc-right" class="tc-btn" aria-label="Move Right">▶</button>
+        </div>
+        <div class="touch-right">
+          <button id="tc-lantern" class="tc-btn tc-lantern" aria-label="Toggle Lantern">🏮</button>
+          <button id="tc-jump" class="tc-btn tc-jump" aria-label="Jump">▲</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4-TIER HINT MODAL ==================== -->
+    <div id="modal-hint" class="modal hidden">
+      <div class="modal-card glass-panel">
+        <div class="modal-header">
+          <div>
+            <div class="modal-kicker">4-TIER PROGRESSIVE HINTS</div>
+            <h3 id="hint-modal-title">Stage 1-1 Hints</h3>
+          </div>
+          <span id="hint-credit-badge" class="stat-pill">💡 3 left</span>
+        </div>
+
+        <div id="hint-tiers" class="hint-tiers"></div>
+
+        <div class="modal-actions">
+          <button id="btn-hint-next-tier" class="btn btn-gold tv-focus">Reveal Next Hint</button>
+          <button id="btn-hint-skip" class="btn btn-emerald hidden tv-focus">Skip &amp; Go to Next Stage →</button>
+          <button id="btn-hint-close" class="btn btn-ghost tv-focus">Close</button>
+        </div>
+        <div id="hint-note" class="hint-note"></div>
+      </div>
+    </div>
+
+    <!-- ==================== SETTINGS MODAL (with interactive tricks!) ==================== -->
+    <div id="modal-settings" class="modal hidden">
+      <div class="modal-card glass-panel settings-card">
+        <div class="modal-header">
+          <div>
+            <div class="modal-kicker">GAME SETTINGS</div>
+            <h3>Settings <span id="settings-trick-tag" class="trick-tag hidden">(Totally Honest)</span></h3>
+          </div>
+          <button id="btn-settings-close" class="icon-btn tv-focus">✕</button>
+        </div>
+
+        <!-- Borrowable Missing Gear Trick (Stage 28 / Castle 5) -->
+        <div id="settings-gear-box" class="settings-gear-box hidden">
+          <div class="gear-box-text">
+            <strong>Loose Gear Detected!</strong>
+            <span>Wait... why is this gear rattling inside Settings?</span>
+          </div>
+          <button id="btn-borrow-gear" class="btn-borrow-gear tv-focus">⚙ Take Gear</button>
+        </div>
+
+        <div class="setting-row">
+          <label for="set-music">🎵 Music Volume <span id="lbl-music">72%</span></label>
+          <input id="set-music" class="tv-focus" type="range" min="0" max="100" value="72" />
+        </div>
+
+        <div class="setting-row">
+          <label for="set-sfx">🔊 SFX Volume <span id="lbl-sfx">85%</span></label>
+          <input id="set-sfx" class="tv-focus" type="range" min="0" max="100" value="85" />
+        </div>
+
+        <div class="setting-row">
+          <label for="set-bright">☀ Brightness <span id="lbl-bright">100%</span></label>
+          <input id="set-bright" class="tv-focus" type="range" min="35" max="135" value="100" />
+        </div>
+
+        <div class="setting-row setting-inline">
+          <label for="set-touch">Touch Controls</label>
+          <select id="set-touch" class="tv-focus">
+            <option value="auto">Auto (Hide on TV/Gamepad)</option>
+            <option value="on">Always On</option>
+            <option value="off">Always Off</option>
+          </select>
+        </div>
+
+        <!-- Superaccess Creator Panel -->
+        <div id="superaccess-panel" class="superaccess-panel hidden">
+          <div class="super-title">👑 Superaccess Creator Tools</div>
+          <label class="toggle-row tv-focus">
+            <input id="set-dev-jump" type="checkbox" />
+            <span>Jump to Any Castle/Stage</span>
+          </label>
+          <div class="jump-row">
+            <select id="jump-castle" class="tv-focus"></select>
+            <select id="jump-stage" class="tv-focus"></select>
+            <button id="btn-jump-go" class="btn btn-gold btn-sm tv-focus">Go</button>
+          </div>
+        </div>
+
+        <div class="settings-footer">
+          <button id="btn-settings-account" class="btn btn-ghost btn-sm tv-focus">Account / Login</button>
+          <button id="btn-settings-reset" class="btn btn-danger btn-sm tv-focus">Reset Save</button>
+          <button id="btn-settings-resume" class="btn btn-gold btn-sm tv-focus">Done</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== STAGE CLEAR MODAL ==================== -->
+    <div id="modal-clear" class="modal hidden">
+      <div class="modal-card glass-panel clear-card">
+        <div class="clear-crown">✨</div>
+        <div class="modal-kicker">STAGE CLEARED</div>
+        <h3 id="clear-title">Stage 1-1</h3>
+        <p id="clear-quip" class="clear-quip">Lucky guess. Next room won’t be so polite.</p>
+        <div class="clear-stats">
+          <span id="clear-time" class="stat-pill">⏱ 0.0s</span>
+          <span id="clear-deaths" class="stat-pill">💀 0</span>
+          <span id="clear-gem" class="stat-pill">💎 Found</span>
+        </div>
+        <div class="modal-actions">
+          <button id="btn-clear-next" class="btn btn-gold tv-focus">Next Stage →</button>
+          <button id="btn-clear-replay" class="btn btn-ghost tv-focus">Replay</button>
+          <button id="btn-clear-map" class="btn btn-ghost tv-focus">Stages</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Load Order: Storage → Audio → Input → Engine → Castles (1-10) → UI → Main -->
+  <script src="game/storage.js"></script>
+  <script src="game/audio.js"></script>
+  <script src="game/input.js"></script>
+  <script src="game/engine.js"></script>
+
+  <script src="game/castles/castle1.js"></script>
+  <script src="game/castles/castle2.js"></script>
+  <script src="game/castles/castle3.js"></script>
+  <script src="game/castles/castle4.js"></script>
+  <script src="game/castles/castle5.js"></script>
+  <script src="game/castles/castle6.js"></script>
+  <script src="game/castles/castle7.js"></script>
+  <script src="game/castles/castle8.js"></script>
+  <script src="game/castles/castle9.js"></script>
+  <script src="game/castles/castle10.js"></script>
+
+  <script src="game/ui.js"></script>
+  <script src="game/main.js"></script>
+</body>
+</html>

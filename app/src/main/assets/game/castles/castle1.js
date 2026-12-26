@@ -1,1055 +1,1114 @@
 /**
- * Castle 1: The Welcome Keep (Stages 1–36)
- * All 36 stages are 100% handcrafted, solvable, fair ("Aha!" tells only),
- * each with its own Castle narrator line, hidden Truth Gem, and 4 progressive hints.
+ * Castle 1: The Welcome Keep — OVERHAULED (Stages 1–36 on 1280×720)
+ * Zero 1-second clears! Zero generators! Every single stage is an individually
+ * hand-designed multi-floor dungeon room requiring 2–4 clever steps/discoveries,
+ * reactive betrayals, hanging chains, banners, torches, a hidden Truth Gem,
+ * and 4 handcrafted progressive hints.
  */
 (function () {
-  const FLOOR = (x, w, extra) => Object.assign({ x, y: 440, w, h: 100 }, extra || {});
-  const WALL_L = { x: 0, y: 0, w: 28, h: 540 };
-  const WALL_R = { x: 932, y: 0, w: 28, h: 540 };
-  const CEIL = { x: 0, y: 0, w: 960, h: 24 };
-  const ROOM = (extraSolids) => [WALL_L, WALL_R, CEIL].concat(extraSolids || []);
-  const DOOR = (x, y, extra) => Object.assign({ x, y, w: 48, h: 68 }, extra || {});
-  const TORCHES = (...xs) => xs.map(x => ({ x, y: 205 }));
-  const H = (h1, h2, h3, h4) => [
-    h1,
-    h2,
-    h3,
-    h4 || 'Skip & Go to Next Stage'
-  ];
+  const WL = { x: 0, y: 0, w: 40, h: 720 };
+  const WR = { x: 1240, y: 0, w: 40, h: 720 };
+  const CEIL = { x: 0, y: 0, w: 1280, h: 40 };
+  const FLOOR = (x, w, extra) => Object.assign({ x, y: 600, w, h: 120 }, extra || {});
+  const LEDGE = (x, y, w, h, extra) => Object.assign({ x, y, w, h: h || 24 }, extra || {});
+  const BRIDGE = (x, y, w, extra) => Object.assign({ x, y, w, h: 20, oneWay: true, style: 'bridge' }, extra || {});
+  const GATE = (x, y, h, id, extra) => Object.assign({ x, y, w: 28, h, id, style: 'gate' }, extra || {});
+  const ROOM = (list) => [WL, WR, CEIL].concat(list || []);
+  const DOOR = (x, y, extra) => Object.assign({ x, y, w: 64, h: 86 }, extra || {});
+  const TORCHES = (...xs) => xs.map(x => ({ x, y: 240 }));
+  const BANNERS = (...xs) => xs.map(x => ({ x, y: 40 }));
+  const CHAINS = (...xs) => xs.map(x => ({ x, y: 40, h: 150 }));
+  const H = (a, b, c) => [a, b, c, 'Skip & Go to Next Stage'];
 
   const stages = [
-    // ==================== STAGE 1 ====================
+    // ==================== STAGE 1: Multi-floor lever bridge + foam fake-out + upper key ====================
     {
       stage: 1,
-      title: 'Welcome, Definitely Safe',
+      title: 'The Grand Welcome Lie',
       theme: 'adventure',
-      narrator: 'Welcome! Those spikes ahead are TOTALLY lethal. Probably.',
-      spawn: { x: 70, y: 396 },
-      solids: ROOM([FLOOR(0, 960)]),
-      torches: TORCHES(180, 480, 780),
-      signs: [{ x: 250, y: 418, label: 'DANGER', text: 'DANGER: Ultra-sharp castle spikes ahead! (Source: trust me.)' }],
-      spikes: [{ x: 370, y: 418, w: 128, h: 22, dir: 'up', decoy: true }],
-      gem: { x: 434, y: 325 },
-      doors: [DOOR(820, 372)],
+      narrator: 'Welcome! Step 1: pull the brass lever. Step 2: stop trusting signs.',
+      spawn: { x: 80, y: 545 },
+      solids: ROOM([
+        FLOOR(0, 480), FLOOR(720, 560),
+        BRIDGE(480, 600, 240, { id: 'br1', active: false }),
+        LEDGE(120, 490, 140, 24, { oneWay: true }),
+        LEDGE(290, 385, 160, 24, { oneWay: true }),
+        LEDGE(500, 290, 260, 28, { moss: true }),
+        LEDGE(880, 390, 160, 24, { oneWay: true })
+      ]),
+      banners: BANNERS(160, 620, 1080),
+      chains: CHAINS(420, 860),
+      torches: TORCHES(180, 480, 800, 1120),
+      signs: [{ x: 350, y: 576, label: 'LETHAL', lying: true, text: 'DANGER: Razor spikes! (Actually they are foam pool noodles.)' }],
+      spikes: [{ x: 240, y: 576, w: 120, h: 24, decoy: true }],
+      levers: [{ x: 960, y: 368, id: 'lv1', targetId: 'br1', action: 'showPlatform', label: 'BRIDGE', text: 'Bridge extended! Wait... did you grab the top key?' }],
+      keys: [{ x: 630, y: 245, id: 'k1', targetId: 'd1' }],
+      gem: { x: 630, y: 170 },
+      doors: [DOOR(1110, 514, { id: 'd1', locked: true, lockText: 'GET KEY' })],
+      triggers: [
+        { on: 'onEnterZone', rect: { x: 740, y: 520, w: 80, h: 80 }, text: 'Door is locked! Climb the mezzanine for the golden key!', action: 'gotcha' }
+      ],
       hints: H(
-        'Watch the spikes closely — do they sit perfectly still like real metal?',
-        'They wobble and have a soft mint-gray tint! Those are foam decoy spikes.',
-        'Walk or bounce right across the wobbly foam spikes to reach the golden door. Jump high above them for the Truth Gem!',
-        'Skip & Go to Next Stage'
+        'The ground spikes wobble like mint foam — bounce right past them to climb the left ledges.',
+        'Climb to the top stone deck (x=500, y=290) for the golden Key, and jump straight across to the lever at x=960!',
+        'Climb left ledges → grab Key & Truth Gem at top center → jump right to pull the brass lever (extends the bridge) → drop to the unlocked golden door.'
       )
     },
 
-    // ==================== STAGE 2 ====================
+    // ==================== STAGE 2: Collapsing bridge bait + hidden lower detour with pushable crate ====================
     {
       stage: 2,
-      title: 'Painted Hospitality',
+      title: 'Trapdoor Hospitality',
       theme: 'adventure',
-      narrator: 'Exit is right there! Go on, slam your nose into it.',
-      spawn: { x: 70, y: 396 },
+      narrator: 'Oh, you wanted the upper bridge? How adorable.',
+      spawn: { x: 80, y: 350 },
       solids: ROOM([
-        FLOOR(0, 960),
-        { x: 540, y: 360, w: 72, h: 20, oneWay: true },
-        { x: 580, y: 280, w: 60, h: 20, oneWay: true },
-        { x: 640, y: 240, w: 32, h: 120 },
-        { x: 640, y: 200, w: 292, h: 40 }
+        LEDGE(40, 405, 290, 315),
+        LEDGE(330, 405, 360, 32, { id: 'trap2' }),
+        LEDGE(690, 405, 550, 315),
+        // Lower secret detour cavern!
+        FLOOR(330, 360),
+        LEDGE(370, 505, 110, 24, { oneWay: true }),
+        GATE(960, 220, 185, 'g2')
       ]),
-      torches: TORCHES(180, 500, 820),
-      doors: [
-        DOOR(470, 372, { decoy: true, fakeText: 'WET PAINT!', say: 'Ha! Wet paint. Look for the shimmering brick wall!' }),
-        DOOR(820, 372, { label: 'REAL' })
+      banners: BANNERS(170, 1080),
+      chains: CHAINS(390, 610),
+      torches: TORCHES(190, 510, 820, 1120),
+      boxes: [{ x: 410, y: 556, w: 44, h: 44 }],
+      plates: [{ x: 590, y: 592, w: 66, h: 8, targetId: 'g2', action: 'open', latch: true, text: 'Lower gate clicked open!' }],
+      springs: [{ x: 350, y: 582, w: 46, h: 18, power: 780 }],
+      triggers: [
+        { on: 'onEnterZone', rect: { x: 360, y: 340, w: 120, h: 65 }, text: 'Whoops! The bridge had a reservation in the basement!', actions: [{ type: 'collapseFloor', targetId: 'trap2', delay: 0.22 }, { type: 'gotcha' }] }
       ],
-      falseWalls: [{ x: 640, y: 360, w: 32, h: 80 }],
-      gem: { x: 740, y: 162 },
+      keys: [{ x: 520, y: 530, id: 'k2', targetId: 'd2' }],
+      gem: { x: 425, y: 455 },
+      doors: [DOOR(1110, 319, { id: 'd2', locked: true, lockText: 'NEED KEY' })],
       hints: H(
-        'One door looks flatter than a pancake, and a wall section shimmers faintly.',
-        'The middle door is painted on (decoy). The glowing cracked wall on the right is passable!',
-        'Skip the painted door, walk straight through the shimmering wall at x=640, and enter the real golden door. Jump on top of the ledge for the Truth Gem.',
-        'Skip & Go to Next Stage'
+        'Watch the middle upper bridge — it collapses right beneath your boots, dropping you into a useful basement!',
+        'Down below, push the wooden crate onto the golden floor plate to open the upper iron gate, and grab the Key.',
+        'Drop through the collapsing bridge → push crate right onto the plate (opens upper gate) → grab Key & Truth Gem → ride the teal spring back up to the unlocked door.'
       )
     },
 
-    // ==================== STAGE 3 ====================
+    // ==================== STAGE 3: The Fleeing Key (trap it with a lever gate!) ====================
     {
       stage: 3,
-      title: 'Just Keep Walking',
+      title: 'The Fleeing Key',
       theme: 'adventure',
-      narrator: 'Half this floor is real. Good luck guessing which half!',
-      spawn: { x: 66, y: 396 },
+      narrator: 'Catch the key! It has wings and trust issues.',
+      spawn: { x: 80, y: 545 },
       solids: ROOM([
-        FLOOR(0, 220),
-        FLOOR(520, 440),
-        { x: 300, y: 350, w: 120, h: 24, oneWay: true }
+        FLOOR(0, 1280),
+        LEDGE(160, 485, 220, 24, { oneWay: true }),
+        LEDGE(480, 395, 260, 24, { oneWay: true }),
+        LEDGE(840, 310, 320, 24),
+        GATE(840, 160, 150, 'cage3', { active: false })
       ]),
-      torches: TORCHES(140, 480, 810),
-      spikes: [
-        { x: 250, y: 420, w: 224, h: 22, dir: 'up', decoy: true }
-      ],
-      fakeFloors: [],
-      crumble: [
-        { x: 220, y: 440, w: 80, h: 26, delay: 0.45, respawn: 2.2 },
-        { x: 330, y: 440, w: 80, h: 26, delay: 0.45, respawn: 2.2 },
-        { x: 440, y: 440, w: 80, h: 26, delay: 0.45, respawn: 2.2 }
-      ],
-      gem: { x: 360, y: 305 },
-      doors: [DOOR(810, 372)],
+      banners: BANNERS(220, 620, 1060),
+      chains: CHAINS(520, 960),
+      torches: TORCHES(160, 460, 760, 1140),
+      levers: [{ x: 240, y: 463, id: 'lv3', targetId: 'cage3', action: 'showPlatform', label: 'TRAP GATE', text: 'Corner gate sealed! Now go grab that sneaky key!' }],
+      keys: [{
+        x: 610, y: 350, id: 'k3', targetId: 'd3', flee: true, fleeDist: 120, blockGateId: 'cage3',
+        waypoints: [{ x: 1020, y: 265 }, { x: 610, y: 350 }]
+      }],
+      gem: { x: 1090, y: 230 },
+      doors: [DOOR(1110, 514, { id: 'd3', locked: true, lockText: 'TRAP KEY' })],
       hints: H(
-        'Notice the jagged cracks in the bridge tiles — they still hold you briefly!',
-        'Don’t stop! Cracked crumbling floors fall after a moment, and the spikes above are foam decoys.',
-        'Sprint continuously across the three cracked bridge slabs (or jump to the floating platform for the Truth Gem) and head through the exit.',
-        'Skip & Go to Next Stage'
+        'Whenever you approach the winged golden Key, it zips between the middle ledge and the top-right corner!',
+        'Pull the brass lever on the left ledge to drop an iron trap gate at x=840 — right across the key’s flight path.',
+        'Jump up to x=240 and pull the lever to close the iron gate. Approach the key so it tries to flee and gets trapped, or corner it on the top-right shelf, grab the Truth Gem, and unlock the door!'
       )
     },
 
-    // ==================== STAGE 4 ====================
+    // ==================== STAGE 4: Wall Arrow Gauntlet + Stone Shield ====================
     {
       stage: 4,
-      title: 'The Shy Exit',
+      title: 'Arrow Slit Etiquette',
       theme: 'adventure',
-      narrator: 'Oh, you wanted the door? It has commitment issues.',
-      spawn: { x: 70, y: 396 },
+      narrator: 'Four gargoyles, one stone shield, zero mercy.',
+      spawn: { x: 80, y: 545 },
       solids: ROOM([
-        FLOOR(0, 430),
-        FLOOR(530, 430),
-        { x: 640, y: 340, w: 120, h: 20, oneWay: true }
+        FLOOR(0, 1280),
+        LEDGE(260, 490, 130, 24, { oneWay: true }),
+        LEDGE(490, 410, 140, 24, { oneWay: true }),
+        LEDGE(730, 490, 140, 24, { oneWay: true }),
+        GATE(1000, 380, 220, 'g4')
       ]),
-      torches: TORCHES(200, 480, 790),
-      doors: [
-        DOOR(330, 372, { running: true, runDist: 100, runDx: 485, runDy: 0, say: 'Psyche! Come chase me across the gap!' })
+      banners: BANNERS(180, 640, 1100),
+      torches: TORCHES(150, 450, 750, 1080),
+      boxes: [{ x: 170, y: 556, w: 44, h: 44, metal: true }],
+      shooters: [
+        { x: 1204, y: 558, dir: 'left', interval: 1.7, delay: 0.4, speed: 460, id: 's4a' },
+        { x: 1204, y: 462, dir: 'left', interval: 2.3, delay: 1.1, speed: 430, id: 's4b' }
       ],
-      gem: { x: 700, y: 295 },
+      buttons: [
+        { x: 544, y: 386, w: 32, h: 24, targetId: 'g4', action: 'open', text: 'GATE OPEN!', say: 'Shield up! Now cross the arrow lane!' }
+      ],
+      keys: [{ x: 784, y: 445, id: 'k4', targetId: 'd4' }],
+      gem: { x: 560, y: 295 },
+      doors: [DOOR(1110, 514, { id: 'd4', locked: true, lockText: 'LOCKED' })],
       hints: H(
-        'Approach the golden door slowly and watch where it panics and slides.',
-        'The door runs once to the right side of the gap! The gap is only 100px wide.',
-        'Trigger the door to bolt right, leap across the gap to the right ledge, hop up for the Truth Gem, and walk into the cornered door.',
-        'Skip & Go to Next Stage'
+        'Pushable knight-crest stone blocks completely stop arrows! Watch for the 0.25s red glint before shots.',
+        'Climb the elevated ledges to hit the red button (opens the iron gate) and grab the Key away from the low arrows.',
+        'Jump across the 3 ledges to hit the button (and high Truth Gem), grab the Key on the third ledge, drop behind the stone shield box, push it right to block arrows, and enter the unlocked door.'
       )
     },
 
-    // ==================== STAGE 5 ====================
+    // ==================== STAGE 5: The Running Door + crumbling chase ====================
     {
       stage: 5,
-      title: 'Cracked Promises',
+      title: 'The Running Door',
       theme: 'adventure',
-      narrator: 'My contractor guaranteed these ledges last forever.',
-      spawn: { x: 64, y: 396 },
+      narrator: 'Grab the key and try to keep up with your own exit.',
+      spawn: { x: 80, y: 545 },
       solids: ROOM([
-        FLOOR(0, 170),
-        FLOOR(780, 180),
-        { x: 430, y: 360, w: 90, h: 22 }
+        FLOOR(0, 320), FLOOR(960, 320),
+        LEDGE(120, 485, 160, 24, { oneWay: true }),
+        LEDGE(360, 385, 180, 24, { oneWay: true }),
+        LEDGE(640, 300, 240, 24, { moss: true }),
+        LEDGE(920, 405, 140, 24, { oneWay: true })
       ]),
       crumble: [
-        { x: 200, y: 420, w: 90, h: 24, delay: 0.36, respawn: 2.0 },
-        { x: 320, y: 390, w: 90, h: 24, delay: 0.36, respawn: 2.0 },
-        { x: 545, y: 390, w: 90, h: 24, delay: 0.36, respawn: 2.0 },
-        { x: 665, y: 420, w: 90, h: 24, delay: 0.36, respawn: 2.0 }
+        { x: 340, y: 600, w: 120, h: 28, delay: 0.36, respawn: 2.4 },
+        { x: 500, y: 600, w: 120, h: 28, delay: 0.36, respawn: 2.4 },
+        { x: 660, y: 600, w: 120, h: 28, delay: 0.36, respawn: 2.4 },
+        { x: 820, y: 600, w: 120, h: 28, delay: 0.36, respawn: 2.4 }
       ],
-      torches: TORCHES(120, 475, 840),
-      gem: { x: 475, y: 295 },
-      doors: [DOOR(835, 372)],
+      banners: BANNERS(160, 560, 1080),
+      chains: CHAINS(420, 880),
+      torches: TORCHES(150, 500, 820, 1140),
+      keys: [{ x: 760, y: 255, id: 'k5', targetId: 'd5' }],
+      doors: [DOOR(180, 514, { id: 'd5', locked: true, running: true, requireKey: true, runDist: 520, runToX: 1110, runToY: 514, say: 'Aha! Legs engaged — chase me across the cracked bridge!' })],
+      triggers: [
+        { on: 'onKeyPickup', actions: [{ type: 'doorFlees', targetId: 'd5', toX: 1110, toY: 514, text: 'Door sprouted legs and bolted right!' }] }
+      ],
+      gem: { x: 760, y: 170 },
       hints: H(
-        'Only the center stone ledge is solid — the four flanking slabs are cracked.',
-        'Each crumbling slab shakes before dropping. Use steady rhythm jumps!',
-        'Hop left-to-right across the two cracked slabs onto the solid center block, jump up for the Truth Gem, then cross the last two crumbling slabs to the exit.',
-        'Skip & Go to Next Stage'
+        'The golden door starts locked right next to spawn — wait until you pick up the top-floor Key!',
+        'Grabbing the Key makes the door sprout legs and sprint across the room! Don’t stop on the cracked floor slabs.',
+        'Climb up to x=760 for the Key (and high Truth Gem), watch the door bolt right, then drop and sprint across the 4 crumbling slabs to corner it at x=1110.'
       )
     },
 
-    // ==================== STAGE 6 ====================
+    // ==================== STAGE 6: Gargoyle Crusher Stepping Stone ====================
     {
       stage: 6,
-      title: 'Left Is the New Right',
+      title: 'Crusher Stepping Stone',
       theme: 'adventure',
-      narrator: 'Big arrow says RIGHT. I never lie. (Wink.)',
-      spawn: { x: 210, y: 396 },
+      narrator: 'Giant angry stone blocks are great ladders once they calm down.',
+      spawn: { x: 80, y: 545 },
       solids: ROOM([
-        FLOOR(0, 960),
-        { x: 118, y: 260, w: 28, h: 100 },
-        { x: 28, y: 240, w: 118, h: 24 }
+        FLOOR(0, 1280),
+        LEDGE(500, 290, 240, 28, { moss: true }),
+        LEDGE(880, 380, 220, 24),
+        GATE(1040, 404, 196, 'g6')
       ]),
-      falseWalls: [{ x: 118, y: 360, w: 28, h: 80 }],
-      signs: [{ x: 360, y: 418, label: 'EXIT →', lying: true, text: 'EXIT → Definitely to the right! Don’t even glance left.' }],
-      doors: [
-        DOOR(810, 372, { decoy: true, fakeText: 'GOTCHA!', say: 'I literally warned you by winking! Check the LEFT wall.' }),
-        DOOR(50, 372, { label: 'REAL' })
+      banners: BANNERS(160, 740, 1120),
+      torches: TORCHES(150, 460, 820, 1140),
+      crushers: [
+        { x: 350, y: 160, w: 84, h: 68, targetY: 532, triggerDist: 95, autoReturn: false },
+        { x: 760, y: 160, w: 84, h: 68, targetY: 532, triggerDist: 95, autoReturn: false }
       ],
-      gem: { x: 80, y: 195 },
-      torches: TORCHES(280, 560, 820),
+      keys: [{ x: 620, y: 245, id: 'k6', targetId: 'd6' }],
+      levers: [{ x: 980, y: 358, id: 'lv6', targetId: 'g6', action: 'open', label: 'EXIT GATE' }],
+      gem: { x: 620, y: 150 },
+      doors: [DOOR(1110, 514, { id: 'd6', locked: true, lockText: 'LOCKED' })],
       hints: H(
-        'Why is there a suspicious shimmering wall right behind where you started?',
-        'The sign pointing right leads to a painted decoy door. The real exit is behind you on the left!',
-        'Walk LEFT from spawn straight through the shimmering false wall at x=118 to enter the real door. Jump over the wall top for the Truth Gem.',
-        'Skip & Go to Next Stage'
+        'The high key pedestal at y=290 is too tall to jump from the ground directly.',
+        'Walk close to each ceiling crusher and step back to bait it down — then jump straight onto its back!',
+        'Bait crusher #1 down → climb onto it to jump to the Key pedestal (grab Key & Truth Gem) → bait crusher #2 down → hop onto crusher #2 → pull the gate lever → enter the unlocked exit.'
       )
     },
 
-    // ==================== STAGE 7 ====================
+    // ==================== STAGE 7: "DO NOT PRESS" Reverse Psychology Room ====================
     {
       stage: 7,
-      title: 'Arrow Etiquette',
+      title: 'DO NOT PRESS',
       theme: 'adventure',
-      narrator: 'Mind the breeze. It’s pointy.',
-      spawn: { x: 64, y: 396 },
+      narrator: 'Four buttons. Three huge lies. One honest coward.',
+      spawn: { x: 80, y: 545 },
       solids: ROOM([
-        FLOOR(0, 960),
-        { x: 320, y: 372, w: 110, h: 68 },
-        { x: 560, y: 320, w: 110, h: 120 }
+        FLOOR(0, 1280),
+        LEDGE(210, 475, 160, 24, { oneWay: true }),
+        LEDGE(490, 475, 160, 24, { oneWay: true }),
+        LEDGE(770, 475, 160, 24, { oneWay: true }),
+        LEDGE(490, 315, 160, 24, { oneWay: true }),
+        GATE(1040, 380, 220, 'g7')
       ]),
-      shooters: [
-        { x: 904, y: 344, dir: 'left', interval: 2.0, delay: 0.4, speed: 320 }
+      banners: BANNERS(160, 560, 960),
+      torches: TORCHES(150, 440, 740, 1120),
+      shooters: [{ x: 1204, y: 445, dir: 'left', manualOnly: true, id: 's7', speed: 520 }],
+      buttons: [
+        { x: 274, y: 451, w: 32, h: 24, decoy: true, label: 'SAFE!', fakeEffect: 'arrows', fakeText: 'LIAR!', say: 'I wrote SAFE! Surely you knew better.' },
+        { x: 554, y: 451, w: 32, h: 24, decoy: true, label: 'EXIT', fakeEffect: 'confetti', fakeText: 'PARTY!' },
+        { x: 834, y: 451, w: 32, h: 24, decoy: true, label: 'FREE KEY', fakeEffect: 'arrows', fakeText: 'NOPE!' },
+        { x: 554, y: 291, w: 32, h: 24, label: 'DO NOT', text: 'REAL ONE!', say: 'Reverse psychology works every single time!', actions: [{ type: 'open', targetId: 'g7' }, { type: 'unlockDoor', targetId: 'd7' }] }
       ],
-      torches: TORCHES(180, 480, 790),
-      gem: { x: 615, y: 245 },
-      doors: [DOOR(810, 372)],
+      gem: { x: 850, y: 365 },
+      doors: [DOOR(1110, 514, { id: 'd7', locked: true, lockText: 'LOCKED' })],
       hints: H(
-        'See the dark slit on the right wall? That shoots arrows at chest height.',
-        'Time your climb over the two stone steps right after an arrow zips past.',
-        'Wait for the arrow to pass, jump onto the first ledge (x=320), hop to the second ledge (x=560) for the Truth Gem, then drop right behind the next arrow into the door.',
-        'Skip & Go to Next Stage'
+        'Check the three tilted orange lower buttons — every promising label is a prank.',
+        'There is a fourth glossy red button high up labeled "DO NOT".',
+        'Ignore the lower prank buttons, hop up to the middle ledge then up to y=315, press "DO NOT" to open the gate & unlock the exit (grab the gem right of x=850), and escape!'
       )
     },
 
-    // ==================== STAGE 8 ====================
+    // ==================== STAGE 8: Decoy Keys & Real Mimic Hunt ====================
     {
       stage: 8,
-      title: 'Bring a Shield',
+      title: 'Keys of Betrayal',
       theme: 'adventure',
-      narrator: 'Arrows hurt. Wooden crates are remarkably arrow-proof.',
-      spawn: { x: 64, y: 396 },
-      solids: ROOM([FLOOR(0, 960)]),
-      boxes: [{ x: 185, y: 398, w: 42, h: 42 }],
-      shooters: [
-        { x: 904, y: 406, dir: 'left', interval: 1.45, delay: 0.3, speed: 370 }
+      narrator: 'Shiny pink keys shoot arrows. Calm chests hold truth.',
+      spawn: { x: 80, y: 545 },
+      solids: ROOM([
+        FLOOR(0, 1280),
+        LEDGE(240, 470, 170, 24, { oneWay: true }),
+        LEDGE(540, 380, 180, 24, { oneWay: true }),
+        LEDGE(840, 470, 170, 24, { oneWay: true })
+      ]),
+      banners: BANNERS(160, 620, 1060),
+      torches: TORCHES(150, 450, 750, 1140),
+      shooters: [{ x: 1204, y: 350, dir: 'left', manualOnly: true, id: 's8', speed: 480 }],
+      keys: [
+        { x: 325, y: 425, decoy: true, onPickupAction: { type: 'fireArrowVolley', targetId: 's8' }, say: 'Pink key triggered my arrow slit! Try the calm chest!' },
+        { x: 925, y: 425, decoy: true, onPickupAction: { type: 'fireArrowVolley', targetId: 's8' } }
       ],
-      gem: { x: 480, y: 300 },
-      torches: TORCHES(180, 480, 780),
-      doors: [DOOR(810, 372)],
+      mimics: [
+        { x: 300, y: 566, mimic: true },
+        { x: 608, y: 346, mimic: false, drops: 'key', text: 'Finally, an honest wooden chest!' },
+        { x: 900, y: 566, mimic: true }
+      ],
+      gem: { x: 630, y: 245 },
+      doors: [DOOR(1110, 514, { id: 'd8', locked: true, lockText: 'REAL KEY' })],
       hints: H(
-        'That wooden crate is heavier than it looks — and right in the arrow’s path.',
-        'Pushable boxes completely block arrows with a thunk!',
-        'Walk behind the crate and push it right across the hall as a mobile shield until you reach the exit door. Jump up at the center for the Truth Gem.',
-        'Skip & Go to Next Stage'
+        'Two floor chests are breathing with peeking teeth (Mimics!), and pink keys fire arrows.',
+        'Climb to the middle elevated platform — the chest there sits completely still!',
+        'Skip the breathing floor chests and pink decoy keys. Jump up to x=540, y=380, open the calm chest to unlock the exit, grab the Truth Gem above it, and walk out.'
       )
     },
 
-    // ==================== STAGE 9 ====================
+    // ==================== STAGE 9: Shy Ghost Shaft ====================
     {
       stage: 9,
-      title: 'Heavy Thoughts',
-      theme: 'adventure',
-      narrator: 'Stand on the plate? Sure — just stay there forever!',
-      spawn: { x: 64, y: 396 },
+      title: 'Don’t Blink in the Shaft',
+      theme: 'ghost',
+      narrator: 'He’s terrifying... unless you look straight at him.',
+      spawn: { x: 80, y: 545 },
       solids: ROOM([
-        FLOOR(0, 960),
-        { x: 650, y: 260, w: 28, h: 180, id: 'gate9', style: 'gate' }
+        FLOOR(0, 320), FLOOR(960, 320),
+        LEDGE(380, 540, 120, 24),
+        LEDGE(580, 470, 120, 24),
+        LEDGE(780, 400, 120, 24),
+        LEDGE(500, 290, 220, 24, { oneWay: true })
       ]),
-      boxes: [{ x: 210, y: 398, w: 42, h: 42 }],
-      plates: [{ x: 440, y: 432, w: 56, h: 8, targetId: 'gate9', action: 'open', releaseAction: 'close', holdOnly: true }],
-      gem: { x: 550, y: 300 },
-      torches: TORCHES(180, 460, 810),
-      doors: [DOOR(810, 372)],
+      banners: BANNERS(160, 1080),
+      chains: CHAINS(420, 840),
+      torches: TORCHES(150, 620, 1120),
+      ghosts: [{ x: 980, y: 340, speed: 120, radius: 950 }],
+      keys: [{ x: 610, y: 245, id: 'k9', targetId: 'd9' }],
+      gem: { x: 440, y: 455 },
+      doors: [DOOR(1110, 514, { id: 'd9', locked: true, lockText: 'NEED KEY' })],
       hints: H(
-        'Stepping off the golden pressure plate slams the gate right back shut.',
-        'Something else needs to keep the plate pressed down while you walk through.',
-        'Push the wooden crate onto the golden pressure plate at x=440 so the gate stays open, grab the Truth Gem above, and exit right.',
-        'Skip & Go to Next Stage'
+        'Face the white ghost and it blushes & freezes immediately!',
+        'Jump across the climbing stones to the upper Key deck while glancing right whenever the ghost drifts close.',
+        'Climb right stepping stones (grab gem on x=440), jump left to y=290 for the Key while keeping the ghost frozen in sight, then drop right and keep peeking back while entering the door.'
       )
     },
 
-    // ==================== STAGE 10 ====================
+    // ==================== STAGE 10: Pushable Mimic Pressure Plate ====================
     {
       stage: 10,
-      title: 'Foam Party',
+      title: 'Put the Mimic to Work',
       theme: 'adventure',
-      narrator: 'Spot the difference! One group wobbles. One ends your run.',
-      spawn: { x: 60, y: 396 },
+      narrator: 'Heavy golden plate, grumpy toothy chest. You do the math.',
+      spawn: { x: 80, y: 545 },
       solids: ROOM([
-        FLOOR(0, 960),
-        { x: 280, y: 372, w: 80, h: 68 },
-        { x: 540, y: 372, w: 80, h: 68 }
+        FLOOR(0, 1280),
+        LEDGE(200, 480, 180, 24, { oneWay: true }),
+        LEDGE(480, 390, 220, 24, { oneWay: true }),
+        GATE(960, 360, 240, 'g10')
       ]),
-      spikes: [
-        { x: 170, y: 418, w: 80, h: 22, decoy: true },
-        { x: 378, y: 418, w: 112, h: 22, decoy: false },
-        { x: 640, y: 418, w: 112, h: 22, decoy: true }
-      ],
-      gem: { x: 440, y: 268 },
-      torches: TORCHES(180, 450, 790),
-      doors: [DOOR(830, 372)],
+      banners: BANNERS(180, 680, 1080),
+      torches: TORCHES(150, 460, 780, 1120),
+      mimics: [{ x: 300, y: 566, mimic: true, pushable: true }],
+      plates: [{ x: 680, y: 592, w: 68, h: 8, targetId: 'g10', action: 'open', holdOnly: true, text: 'Good mimic! Stay right there!' }],
+      keys: [{ x: 590, y: 345, id: 'k10', targetId: 'd10' }],
+      gem: { x: 590, y: 245 },
+      doors: [DOOR(1110, 514, { id: 'd10', locked: true, lockText: 'NEED KEY' })],
       hints: H(
-        'Look at the tips and motion: real spikes glint red and stay rigid.',
-        'First and third spike pits are wobbly foam decoys. The middle pit (between the stone pillars) is REAL!',
-        'Walk over the first foam spikes, jump cleanly from pillar to pillar over the lethal middle spikes (snag the Truth Gem!), bounce past the last foam spikes, and exit.',
-        'Skip & Go to Next Stage'
+        'Normally mimics bite — this heavy one can be slid across the floor safely!',
+        'Push the mimic chest onto the golden plate at x=680 so the iron gate stays open.',
+        'Push the mimic right onto the plate → climb the left ledges to grab the Key & Truth Gem at x=590 → walk right through the open gate to the exit.'
       )
     },
 
-    // ==================== STAGE 11 ====================
+    // ==================== STAGE 11: Friendly Boost vs Hostile Shy Ghost ====================
     {
       stage: 11,
-      title: 'Boo! (Don’t Blink)',
-      theme: 'arcane',
-      narrator: 'Meet Caspar’s introverted cousin. He hates eye contact.',
-      spawn: { x: 66, y: 396 },
+      title: 'Good Ghost, Bad Ghost',
+      theme: 'ghost',
+      narrator: 'Teal smiles give lifts. White eyes take lives.',
+      spawn: { x: 80, y: 545 },
       solids: ROOM([
-        FLOOR(0, 960),
-        { x: 360, y: 372, w: 96, h: 68 },
-        { x: 600, y: 372, w: 96, h: 68 }
+        FLOOR(0, 1280),
+        LEDGE(460, 310, 240, 28, { moss: true }),
+        LEDGE(880, 260, 360, 28, { moss: true }),
+        LEDGE(880, 288, 360, 312)
       ]),
+      banners: BANNERS(180, 600, 1060),
+      torches: TORCHES(150, 480, 820, 1120),
       ghosts: [
-        { x: 690, y: 310, speed: 92, radius: 720 }
+        { x: 340, y: 515, friendly: true, boost: true, patrol: 20, speed: 1.3, text: 'Up you go, friend!' },
+        { x: 760, y: 220, speed: 110, radius: 420 }
       ],
-      gem: { x: 528, y: 280 },
-      torches: TORCHES(160, 480, 810),
-      doors: [DOOR(820, 372)],
+      keys: [{ x: 580, y: 265, id: 'k11', targetId: 'd11' }],
+      gem: { x: 580, y: 155 },
+      doors: [DOOR(1110, 174, { id: 'd11', locked: true, lockText: 'KEY!' })],
       hints: H(
-        'Turn to face the ghost — notice how it blushes and stops cold?',
-        'This shy ghost only moves when your back is turned to it!',
-        'Walk right quickly while peeking back whenever it closes in. Once you pass it, walk toward the door — turn around briefly if needed to freeze it behind you.',
-        'Skip & Go to Next Stage'
+        'The smiling teal ghost launches you sky-high straight up onto the mossy stone deck!',
+        'The white ghost up high freezes whenever you stare right at it.',
+        'Jump into the smiling teal ghost at x=340 to bounce onto the center deck → grab the Key & Truth Gem → stare at the white ghost while timing your leap onto the upper-right exit deck.'
       )
     },
 
-    // ==================== STAGE 12 ====================
+    // ==================== STAGE 12: Dual-Floor Lever Switch Puzzle ====================
     {
       stage: 12,
-      title: 'The Polite Ghost',
-      theme: 'arcane',
-      narrator: 'Not every ghost wants to spook you. Just most of them.',
-      spawn: { x: 64, y: 396 },
+      title: 'Double Cross Levers',
+      theme: 'adventure',
+      narrator: 'One lever opens the gate. One lever betrays your bridge.',
+      spawn: { x: 80, y: 545 },
       solids: ROOM([
-        FLOOR(0, 960),
-        { x: 680, y: 260, w: 252, h: 40 },
-        { x: 680, y: 300, w: 252, h: 140 }
+        FLOOR(0, 1280),
+        LEDGE(180, 470, 240, 24),
+        LEDGE(540, 470, 220, 24, { id: 'br12' }),
+        LEDGE(860, 470, 200, 24),
+        LEDGE(480, 330, 300, 24),
+        GATE(1030, 360, 240, 'g12')
       ]),
-      ghosts: [
-        { x: 460, y: 380, friendly: true, boost: true, patrol: 25, speed: 1.4, text: 'Hi friend! Here’s a spectral boost up to the ledge!' }
+      banners: BANNERS(160, 620, 1080),
+      torches: TORCHES(140, 460, 780, 1140),
+      levers: [
+        { x: 260, y: 448, id: 'lv12a', label: 'A', actions: [{ type: 'togglePlatform', targetId: 'br12' }, { type: 'open', targetId: 'g12' }], text: 'Gate open, bridge flipped!' },
+        { x: 960, y: 448, id: 'lv12b', label: 'B', actions: [{ type: 'showPlatform', targetId: 'br12' }, { type: 'unlockDoor', targetId: 'd12' }], text: 'Exit unlocked!' }
       ],
-      gem: { x: 580, y: 175 },
-      torches: TORCHES(180, 460, 800),
-      doors: [DOOR(815, 192)],
+      keys: [{ x: 630, y: 285, id: 'k12', noAutoUnlock: true }],
+      gem: { x: 630, y: 195 },
+      doors: [DOOR(1110, 514, { id: 'd12', locked: true, lockText: 'LEVER B' })],
       hints: H(
-        'The high ledge is way too tall for a normal jump — look at the smiling teal ghost.',
-        'Teal smiling ghosts are friendly! This one gives you an upward jump boost.',
-        'Jump straight into the friendly teal ghost near x=460 to bounce onto the upper ledge, grabbing the Truth Gem along the way to the golden door.',
-        'Skip & Go to Next Stage'
+        'Pulling Lever A toggles the middle bridge OFF, so climb up to the top deck FIRST if needed.',
+        'You can drop off the high deck right onto Lever B at x=960!',
+        'Climb to x=260 and pull Lever A (opens lower gate) → jump up via center top deck (grab Key & Truth Gem!) → drop right to Lever B to unlock the door → exit bottom right.'
       )
     },
 
-    // ==================== STAGE 13 ====================
+    // ==================== STAGE 13: Swap Fake Door Explosion (Bats & Confetti!) ====================
     {
       stage: 13,
-      title: 'Two Buttons, One Lie',
-      theme: 'adventure',
-      narrator: 'Press the shiny red button. Or the orange one. I’m not your boss.',
-      spawn: { x: 66, y: 396 },
+      title: 'The Exploding Exit',
+      theme: 'ghost',
+      narrator: 'Walk through the door! I promise it’s not full of bats.',
+      spawn: { x: 80, y: 545 },
       solids: ROOM([
-        FLOOR(0, 960),
-        { x: 690, y: 200, w: 28, h: 240, id: 'gate13', style: 'gate' },
-        { x: 340, y: 340, w: 100, h: 20, oneWay: true }
+        FLOOR(0, 1280),
+        LEDGE(200, 470, 180, 24, { oneWay: true }),
+        LEDGE(480, 380, 200, 24, { oneWay: true }),
+        LEDGE(840, 310, 280, 24, { moss: true })
       ]),
-      buttons: [
-        { x: 250, y: 416, w: 32, h: 24, decoy: true, fakeEffect: 'confetti', fakeText: 'PARTY!', say: 'Ooh, confetti! Gate is still shut though.' },
-        { x: 374, y: 316, w: 32, h: 24, targetId: 'gate13', action: 'open', text: 'OPEN!', say: 'There you go! Never trust a crooked orange button.' }
+      banners: BANNERS(160, 620, 1080),
+      torches: TORCHES(150, 480, 820, 1140),
+      doors: [
+        DOOR(980, 514, { id: 'fake13', decoy: true, fakeText: 'BATS!!', say: 'HAHA! Bats! The real door just unlocked upstairs!' }),
+        DOOR(960, 224, { id: 'real13', locked: true, hidden: true })
       ],
-      gem: { x: 540, y: 250 },
-      torches: TORCHES(180, 480, 810),
-      doors: [DOOR(815, 372)],
+      triggers: [
+        { on: 'onEnterZone', rect: { x: 920, y: 510, w: 140, h: 90 }, actions: [{ type: 'swapFakeDoor', fakeId: 'fake13', realId: 'real13' }, { type: 'say', text: 'BOOM! Bats! Real exit appeared on the top balcony!' }] }
+      ],
+      springs: [{ x: 740, y: 582, w: 48, h: 18, power: 950 }],
+      gem: { x: 580, y: 270 },
       hints: H(
-        'One button is slightly tilted and matte orange. The other is level and glossy red.',
-        'The floor button is a confetti decoy! The upper platform button actually opens the gate.',
-        'Jump onto the platform at x=340, press the glossy red button to raise the gate, snag the Truth Gem right of it, and exit.',
-        'Skip & Go to Next Stage'
+        'The ground-floor golden door looks suspiciously flat and painted.',
+        'Approach the fake ground door to detonate it into bats — that reveals the real exit up on the top balcony!',
+        'Walk near the fake door at x=980 to reveal the real balcony door → ride the teal spring at x=740 onto the upper platforms (snag Truth Gem at x=580) → enter the top exit!'
       )
     },
 
-    // ==================== STAGE 14 ====================
+    // ==================== STAGE 14: Spikes Pop Under Key ====================
     {
       stage: 14,
-      title: 'Ceiling Check',
+      title: 'Spring-Loaded Greed',
       theme: 'adventure',
-      narrator: 'Definitely don’t look up. Nothing pointy hangs there.',
-      spawn: { x: 66, y: 396 },
+      narrator: 'Grab the key and hop IMMEDIATELY. Thank me later.',
+      spawn: { x: 80, y: 545 },
       solids: ROOM([
-        FLOOR(0, 960),
-        { x: 300, y: 392, w: 40, h: 48 }
+        FLOOR(0, 1280),
+        LEDGE(360, 470, 200, 24),
+        LEDGE(660, 380, 200, 24),
+        LEDGE(940, 470, 200, 24)
       ]),
+      banners: BANNERS(160, 620, 1060),
+      torches: TORCHES(150, 460, 760, 1140),
       spikes: [
-        { x: 420, y: 24, w: 64, h: 32, dir: 'down', triggerDrop: true, triggerDist: 64, dropDelay: 0.25 },
-        { x: 600, y: 24, w: 64, h: 32, dir: 'down', triggerDrop: true, triggerDist: 64, dropDelay: 0.25 }
+        { x: 380, y: 446, w: 160, h: 24, id: 'sp14a', active: false },
+        { x: 680, y: 576, w: 180, h: 24, id: 'sp14b', active: false }
       ],
-      gem: { x: 525, y: 315 },
-      torches: TORCHES(180, 480, 800),
-      doors: [DOOR(820, 372)],
+      keys: [{ x: 460, y: 425, id: 'k14', targetId: 'd14' }],
+      triggers: [
+        { on: 'onKeyPickup', actions: [{ type: 'popSpikes', targetId: 'sp14a' }, { type: 'popSpikes', targetId: 'sp14b' }, { type: 'gotcha', text: 'SURPRISE! Floor spikes engaged!' }] }
+      ],
+      gem: { x: 760, y: 275 },
+      doors: [DOOR(1110, 514, { id: 'd14', locked: true, lockText: 'KEY!' })],
       hints: H(
-        'Two heavy spike clusters hang right from the stone ceiling.',
-        'They rattle briefly when you walk close, then plummet straight down!',
-        'Inch toward x=420 and immediately back up to bait the first drop, repeat at x=600, then stroll cleanly to the door (jump between them for the Truth Gem).',
-        'Skip & Go to Next Stage'
+        'Grabbing the key on the left ledge triggers spring-loaded spikes directly underneath you!',
+        'Approach the key from the side while jumping right toward the higher center platform.',
+        'Jump across the Key at x=460 directly onto x=660, y=380 (avoids popped spikes!) → grab Truth Gem above → leap to x=940 → drop cleanly right of the floor spikes into the door.'
       )
     },
 
-    // ==================== STAGE 15 ====================
+    // ==================== STAGE 15: Multi-Switch Shrine ====================
     {
       stage: 15,
-      title: 'Step Gently',
+      title: 'The Honest Trio',
       theme: 'adventure',
-      narrator: 'Some of these bricks are made of pure imagination.',
-      spawn: { x: 66, y: 396 },
+      narrator: 'One crate, one lever, one shy ghost. Play nice!',
+      spawn: { x: 80, y: 545 },
       solids: ROOM([
-        FLOOR(0, 200),
-        FLOOR(740, 220),
-        { x: 260, y: 380, w: 80, h: 24 },
-        { x: 440, y: 330, w: 80, h: 24 },
-        { x: 600, y: 380, w: 80, h: 24 }
+        FLOOR(0, 1280),
+        LEDGE(220, 470, 200, 24),
+        LEDGE(560, 390, 180, 24),
+        GATE(980, 380, 220, 'g15')
       ]),
-      fakeFloors: [
-        { x: 200, y: 440, w: 120, h: 40, delay: 0.12 },
-        { x: 350, y: 440, w: 140, h: 40, delay: 0.12 },
-        { x: 520, y: 440, w: 120, h: 40, delay: 0.12 }
-      ],
-      gem: { x: 480, y: 260 },
-      torches: TORCHES(140, 480, 820),
-      doors: [DOOR(815, 372)],
+      banners: BANNERS(160, 580, 1080),
+      torches: TORCHES(150, 460, 780, 1140),
+      boxes: [{ x: 240, y: 556, w: 44, h: 44 }],
+      plates: [{ x: 540, y: 592, w: 68, h: 8, targetId: 'g15', action: 'open', holdOnly: true }],
+      levers: [{ x: 650, y: 368, id: 'lv15', targetId: 'd15', action: 'unlockDoor', label: 'UNLOCK' }],
+      ghosts: [{ x: 820, y: 330, speed: 95, radius: 420 }],
+      gem: { x: 320, y: 375 },
+      doors: [DOOR(1110, 514, { id: 'd15', locked: true, lockText: 'LOCKED' })],
       hints: H(
-        'Notice the faint shimmering dashed border on the lower floor segments?',
-        'Those shimmering floor slabs are fake traps that snap away as soon as you step on them.',
-        'Skip the ground completely! Hop across the three solid raised stone blocks (grabbing the Truth Gem above the middle one) to reach the exit.',
-        'Skip & Go to Next Stage'
+        'Push the floor crate onto the golden plate to hold the right gate open.',
+        'Watch the shy ghost floating near the upper lever — face it whenever it gets close.',
+        'Push crate onto plate (x=540) → jump up left ledge (grab Truth Gem!) → leap to center platform & pull the brass lever to unlock the exit while glancing right at the ghost → walk out!'
       )
     },
 
-    // ==================== STAGE 16 ====================
+    // ==================== STAGE 16: Moving Platforms That Reverse on Jump! ====================
     {
       stage: 16,
-      title: 'Chest of Trust',
-      theme: 'adventure',
-      narrator: 'One chest holds the key. One holds mild dental regret.',
-      spawn: { x: 66, y: 396 },
+      title: 'Jump-Reactive Ferry',
+      theme: 'arcane',
+      narrator: 'Every time you jump, my platforms change their minds.',
+      spawn: { x: 80, y: 545 },
       solids: ROOM([
-        FLOOR(0, 960),
-        { x: 320, y: 330, w: 110, h: 20, oneWay: true },
-        { x: 520, y: 330, w: 110, h: 20, oneWay: true }
+        FLOOR(0, 260), FLOOR(1000, 280),
+        { x: 310, y: 540, w: 130, h: 22, moving: true, reverseOnJump: true, speed: 150, path: [{ x: 310, y: 540 }, { x: 520, y: 390 }] },
+        { x: 680, y: 390, w: 130, h: 22, moving: true, reverseOnJump: true, speed: 150, path: [{ x: 680, y: 390 }, { x: 860, y: 540 }] },
+        LEDGE(520, 240, 140, 24, { oneWay: true })
       ]),
-      mimics: [
-        { x: 356, y: 300, mimic: true },
-        { x: 556, y: 300, mimic: false, drops: 'key', text: 'Real chest! Door unlocked!' }
-      ],
-      gem: { x: 470, y: 245 },
-      torches: TORCHES(180, 475, 815),
-      doors: [DOOR(820, 372, { locked: true, lockText: 'NEED KEY' })],
+      banners: BANNERS(150, 1100),
+      torches: TORCHES(140, 620, 1140),
+      keys: [{ x: 590, y: 195, id: 'k16', targetId: 'd16' }],
+      gem: { x: 590, y: 120 },
+      doors: [DOOR(1110, 514, { id: 'd16', locked: true, lockText: 'TOP KEY' })],
       hints: H(
-        'Watch both treasure chests for a second — one of them is breathing!',
-        'The left chest flashes white teeth (it’s a Mimic!). The calm right chest holds the Key.',
-        'Skip the left chest, jump to the right platform (x=520) and open the calm chest to unlock the golden exit. Grab the Truth Gem between the ledges!',
-        'Skip & Go to Next Stage'
+        'Both floating stone ferries flip direction every single time you jump!',
+        'Use short patient rides to bring the first ferry up near x=520, y=390 so you can reach the top Key ledge.',
+        'Board ferry #1 → jump to grab the Key & Truth Gem at x=590 → land on ferry #2 → ride it down-right near x=860 → hop to the exit!'
       )
     },
 
-    // ==================== STAGE 17 ====================
+    // ==================== STAGE 17: Ice + Wind Corridor with Arrows ====================
     {
       stage: 17,
-      title: 'Spring Awakening',
+      title: 'Slippery Headwind',
       theme: 'adventure',
-      narrator: 'Boing! Or... squeak.',
-      spawn: { x: 66, y: 396 },
+      narrator: 'Ice, gale-force wind, and pointy arrows. Classic spa day.',
+      spawn: { x: 80, y: 545 },
       solids: ROOM([
-        FLOOR(0, 960),
-        { x: 610, y: 240, w: 322, h: 200 }
+        FLOOR(0, 240),
+        { x: 240, y: 600, w: 720, h: 120, ice: true },
+        FLOOR(960, 320),
+        LEDGE(480, 460, 160, 24, { oneWay: true }),
+        LEDGE(740, 380, 160, 24, { oneWay: true })
       ]),
-      springs: [
-        { x: 260, y: 422, w: 48, h: 18, decoy: true },
-        { x: 470, y: 422, w: 48, h: 18, power: 770 }
-      ],
-      gem: { x: 494, y: 120 },
-      torches: TORCHES(160, 490, 810),
-      doors: [DOOR(810, 172)],
+      winds: [{ x: 260, y: 200, w: 680, h: 400, fx: -140, fy: -820 }],
+      shooters: [{ x: 1204, y: 556, dir: 'left', interval: 2.2, delay: 0.5, speed: 420 }],
+      keys: [{ x: 820, y: 335, id: 'k17', targetId: 'd17' }],
+      gem: { x: 560, y: 330 },
+      torches: TORCHES(150, 500, 820, 1140),
+      doors: [DOOR(1110, 514, { id: 'd17', locked: true, lockText: 'KEY!' })],
       hints: H(
-        'Compare the two spring pads: one is pale matte blue, the other bright teal.',
-        'The left spring is a squeaky decoy! The bright teal spring launches you high up.',
-        'Run past the squeaky left spring, bounce off the teal spring at x=470 (steal the high Truth Gem!), and land right onto the upper ledge exit.',
-        'Skip & Go to Next Stage'
+        'The rushing wind blows LEFT and gently UP — jump inside it to reach the high Key ledge effortlessly!',
+        'Low arrows only sweep across the ice floor — stay aloft on the elevated bridges.',
+        'Glide into the wind onto x=480 (grab Truth Gem above) → float up to x=740 for the Key → ride down right past an arrow to the unlocked door.'
       )
     },
 
-    // ==================== STAGE 18 ====================
+    // ==================== STAGE 18: Shifting Portals on Jump ====================
     {
       stage: 18,
-      title: 'Slippery Logic',
-      theme: 'adventure',
-      narrator: 'Freshly polished ice! My insurance forbids running.',
-      spawn: { x: 60, y: 396 },
-      solids: ROOM([
-        FLOOR(0, 180),
-        { x: 180, y: 440, w: 470, h: 100, ice: true },
-        FLOOR(650, 310),
-        { x: 760, y: 200, w: 28, h: 240, id: 'gate18', style: 'gate' }
-      ]),
-      spikes: [
-        { x: 520, y: 418, w: 48, h: 22 }
-      ],
-      buttons: [
-        { x: 675, y: 416, w: 32, h: 24, targetId: 'gate18', action: 'open', text: 'OPEN!' }
-      ],
-      gem: { x: 410, y: 325 },
-      torches: TORCHES(150, 470, 830),
-      doors: [DOOR(835, 372)],
-      hints: H(
-        'The shiny blue floor is ice — you will slide way past where you let go!',
-        'Hop gently over the spikes at x=520 while holding opposite direction to slow down.',
-        'Tap right lightly to glide onto the ice, jump clean over the small spikes (or grab the gem above x=410 first), tap the red button on stone, and exit.',
-        'Skip & Go to Next Stage'
-      )
-    },
-
-    // ==================== STAGE 19 ====================
-    {
-      stage: 19,
-      title: 'Lights Out, Bridge In',
+      title: 'Portal Musical Chairs',
       theme: 'arcane',
-      darkness: 0.42,
-      narrator: 'Too bright in here! Try dimming your lantern.',
-      spawn: { x: 66, y: 396 },
+      narrator: 'Jump once and the purple portals swap rooms.',
+      spawn: { x: 80, y: 545 },
       solids: ROOM([
-        FLOOR(0, 220),
-        FLOOR(700, 260)
-      ]),
-      lanternSecrets: [
-        { x: 240, y: 420, w: 120, h: 22, kind: 'solidWhenOff' },
-        { x: 400, y: 390, w: 120, h: 22, kind: 'solidWhenOff' },
-        { x: 550, y: 420, w: 130, h: 22, kind: 'solidWhenOff' },
-        { x: 390, y: 300, w: 140, h: 30, kind: 'runeWhenOff', label: 'SOLID IN DARK!' }
-      ],
-      gem: { x: 460, y: 335 },
-      torches: TORCHES(140, 820),
-      doors: [DOOR(815, 372)],
-      hints: H(
-        'Notice the dashed glowing blue outlines across the chasm?',
-        'Toggle your Lantern OFF (X / B / Lantern button / L key) to turn those outlines into solid bridges!',
-        'Turn your lantern OFF, hop across the three glowing blue bridges (collect the Truth Gem in the middle!), then relight your lantern if you like and exit.',
-        'Skip & Go to Next Stage'
-      )
-    },
-
-    // ==================== STAGE 20 ====================
-    {
-      stage: 20,
-      title: 'A Windy Opinion',
-      theme: 'adventure',
-      narrator: 'The castle disagrees with your direction. Strongly.',
-      spawn: { x: 66, y: 396 },
-      solids: ROOM([
-        FLOOR(0, 960),
-        { x: 300, y: 350, w: 90, h: 22 },
-        { x: 500, y: 270, w: 90, h: 22 },
-        { x: 700, y: 220, w: 232, h: 220 }
-      ]),
-      winds: [
-        { x: 200, y: 120, w: 460, h: 320, fx: -110, fy: -1820 }
-      ],
-      gem: { x: 440, y: 155 },
-      torches: TORCHES(140, 480, 810),
-      doors: [DOOR(815, 152)],
-      hints: H(
-        'That rushing wind blows both LEFT and slightly UP — use it like an elevator!',
-        'Instead of fighting the wind on the floor, jump INSIDE it to float upward.',
-        'Jump into the wind column to glide up onto the platforms (x=300 → x=500), snatch the floating Truth Gem near the top, and push right onto the high exit ledge.',
-        'Skip & Go to Next Stage'
-      )
-    },
-
-    // ==================== STAGE 21 ====================
-    {
-      stage: 21,
-      title: 'Upside-Down Manners',
-      theme: 'arcane',
-      narrator: 'Gravity is merely a polite suggestion.',
-      spawn: { x: 66, y: 396 },
-      solids: ROOM([
-        FLOOR(0, 320),
-        FLOOR(660, 300),
-        { x: 28, y: 24, w: 904, h: 36 }
-      ]),
-      buttons: [
-        { x: 240, y: 416, w: 34, h: 24, targetId: 'GRAVITY', action: 'flipGravity', text: 'FLIP!' }
-      ],
-      gravityZones: [
-        { x: 720, y: 50, w: 120, h: 110, dir: 1 }
-      ],
-      spikes: [
-        { x: 440, y: 60, w: 64, h: 22, dir: 'down' }
-      ],
-      gem: { x: 472, y: 135 },
-      torches: TORCHES(180, 480, 810),
-      doors: [DOOR(815, 372)],
-      hints: H(
-        'You can’t jump the giant chasm — check that bright button on the left ledge.',
-        'Press the button to flip gravity upside-down and walk along the ceiling!',
-        'Hit the button at x=240, float up to the ceiling, hop carefully under the hanging ceiling spikes (grabbing the Truth Gem!), and walk into the purple ▼ zone on the right to drop down to the door.',
-        'Skip & Go to Next Stage'
-      )
-    },
-
-    // ==================== STAGE 22 ====================
-    {
-      stage: 22,
-      title: 'Portal Pranks',
-      theme: 'arcane',
-      narrator: 'Swirly purple magic! What could possibly go wrong?',
-      spawn: { x: 66, y: 396 },
-      solids: ROOM([
-        FLOOR(0, 560),
-        FLOOR(620, 340),
-        { x: 620, y: 220, w: 32, h: 220 },
-        { x: 240, y: 320, w: 100, h: 22 }
+        FLOOR(0, 1280),
+        LEDGE(460, 260, 40, 340),
+        LEDGE(880, 260, 40, 340),
+        LEDGE(120, 470, 160, 24, { oneWay: true }),
+        LEDGE(580, 440, 180, 24, { oneWay: true })
       ]),
       portals: [
-        { x: 440, y: 382, w: 40, h: 56, pairId: 'A', color: '#ff6b9d' },
-        { x: 140, y: 382, w: 40, h: 56, pairId: 'A', color: '#ff6b9d' },
-        { x: 270, y: 262, w: 40, h: 56, pairId: 'B', color: '#72efdd' },
-        { x: 690, y: 382, w: 40, h: 56, pairId: 'B', color: '#72efdd' }
+        { x: 300, y: 525, w: 46, h: 72, pairId: 'A', color: '#a78bfa' },
+        { x: 580, y: 525, w: 46, h: 72, pairId: 'A', color: '#a78bfa', altX: 980, altY: 525 },
+        { x: 760, y: 525, w: 46, h: 72, pairId: 'B', color: '#72efdd' },
+        { x: 1000, y: 340, w: 46, h: 72, pairId: 'B', color: '#72efdd' }
       ],
-      gem: { x: 520, y: 265 },
-      torches: TORCHES(150, 480, 810),
-      doors: [DOOR(820, 372)],
+      triggers: [
+        { on: 'onEachJump', action: 'shiftPortals' }
+      ],
+      keys: [{ x: 670, y: 395, id: 'k18', targetId: 'd18' }],
+      gem: { x: 200, y: 385 },
+      torches: TORCHES(150, 620, 1140),
+      doors: [DOOR(1110, 514, { id: 'd18', locked: true, lockText: 'KEY!' })],
       hints: H(
-        'Two portal pairs exist: pink swirls on the floor, and teal swirls higher up.',
-        'The pink floor portal just loops you straight back to the start!',
-        'Skip the pink portal, jump onto the platform at x=240, and step into the teal portal to warp behind the locked wall right next to the exit. (Jump right from the platform for the gem!)',
-        'Skip & Go to Next Stage'
+        'Watch the purple destination portal — it swaps between the middle chamber and the exit room every time you jump!',
+        'Grab the Key inside the middle chamber first, then jump ONCE so the purple portal shifts to the exit room!',
+        'Walk into the purple portal (or grab Truth Gem on left ledge first!) → enter middle chamber → grab the Key → jump once → step back through the shifted portal into the exit room!'
       )
     },
 
-    // ==================== STAGE 23 ====================
+    // ==================== STAGE 19: Cursed Control-Flip Rune ====================
+    {
+      stage: 19,
+      title: 'Backwards Brain',
+      theme: 'arcane',
+      narrator: 'Left is right, right is left. Try not to drop the key!',
+      spawn: { x: 80, y: 545 },
+      solids: ROOM([
+        FLOOR(0, 1280),
+        LEDGE(240, 475, 160, 24, { oneWay: true }),
+        LEDGE(500, 405, 180, 24, { oneWay: true }),
+        LEDGE(800, 475, 160, 24, { oneWay: true })
+      ]),
+      triggers: [
+        { on: 'onEnterZone', rect: { x: 300, y: 500, w: 80, h: 100 }, text: 'CURSED! Left & Right are flipped!', action: 'invertControls' },
+        { on: 'onKeyPickup', text: 'Curse lifted! Back to normal!', action: 'invertControls' }
+      ],
+      spikes: [{ x: 540, y: 576, w: 120, h: 24, decoy: true }],
+      keys: [{ x: 590, y: 360, id: 'k19', targetId: 'd19' }],
+      gem: { x: 880, y: 385 },
+      torches: TORCHES(150, 480, 820, 1140),
+      doors: [DOOR(1110, 514, { id: 'd19', locked: true, lockText: 'KEY!' })],
+      hints: H(
+        'Passing x=300 flips your Left and Right controls until you pick up the golden Key!',
+        'The ground spikes below are safe foam decoys — take your time climbing to the middle platform.',
+        'Cross x=300 → use reversed controls to climb onto x=500, y=405 → grab the Key (curse immediately lifts!) → snag the Truth Gem right → walk out!'
+      )
+    },
+
+    // ==================== STAGE 20: Lantern-Off Secret Glowing Path ====================
+    {
+      stage: 20,
+      title: 'Darkness Builds Bridges',
+      theme: 'ghost',
+      darkness: 0.56,
+      narrator: 'Turn off your lantern! Light ruins my best bridges.',
+      spawn: { x: 80, y: 545 },
+      solids: ROOM([
+        FLOOR(0, 250), FLOOR(1000, 280),
+        LEDGE(540, 410, 160, 24)
+      ]),
+      lanternSecrets: [
+        { x: 270, y: 560, w: 130, h: 22, kind: 'solidWhenOff' },
+        { x: 420, y: 495, w: 120, h: 22, kind: 'solidWhenOff' },
+        { x: 720, y: 465, w: 130, h: 22, kind: 'solidWhenOff' },
+        { x: 865, y: 540, w: 125, h: 22, kind: 'solidWhenOff' },
+        { x: 520, y: 290, w: 200, h: 30, kind: 'runeWhenOff', label: 'BRIDGES SOLID!' }
+      ],
+      keys: [{ x: 620, y: 365, id: 'k20', targetId: 'd20' }],
+      gem: { x: 620, y: 235 },
+      torches: TORCHES(130, 1140),
+      doors: [DOOR(1110, 514, { id: 'd20', locked: true, lockText: 'KEY!' })],
+      hints: H(
+        'See the dashed cyan bridge outlines across the abyss?',
+        'Toggle your Lantern OFF (X / B / Lantern button / L key) to make those bridges rock solid!',
+        'Turn Lantern OFF → hop across the two blue glowing bridges onto the solid center island → grab Key & Truth Gem → cross the last two blue bridges to the exit.'
+      )
+    },
+
+    // ==================== STAGE 21: Don't Move for 3 Seconds! ====================
+    {
+      stage: 21,
+      title: 'Patience Test',
+      theme: 'adventure',
+      narrator: 'Stop sprinting everywhere! Try standing completely still for 3 seconds.',
+      spawn: { x: 80, y: 545 },
+      solids: ROOM([
+        FLOOR(0, 1280),
+        GATE(780, 320, 280, 'g21')
+      ]),
+      banners: BANNERS(160, 620, 1080),
+      torches: TORCHES(150, 480, 820, 1140),
+      settingsTricks: [
+        { kind: 'muteGuard', x: 690, y: 526, w: 54, h: 74, targetId: 'g21', guardText: 'HEY! Stand dead still for 3 sec... OR mute me in Settings!' }
+      ],
+      triggers: [
+        { on: 'onStandStill', sec: 3.0, text: 'ZZZ... Your stillness bored the guard straight to sleep!', actions: [{ type: 'sleepGuard' }, { type: 'unlockDoor', targetId: 'd21' }] }
+      ],
+      gem: { x: 400, y: 420 },
+      doors: [DOOR(1110, 514, { id: 'd21', locked: true, lockText: 'GUARD' })],
+      hints: H(
+        'The angry crimson guard shoves you away every time you rush him.',
+        'Either stand completely still for 3 full seconds OR turn SFX/Music to 0 in Settings!',
+        'Jump for the Truth Gem at x=400 first, then stop moving for 3 seconds until the guard nods off and opens the gate — or mute Volume in Settings to nap him instantly!'
+      )
+    },
+
+    // ==================== STAGE 22: Shrink Portal & Secret Mouse Hole ====================
+    {
+      stage: 22,
+      title: 'Honey, I Shrunk the Explorer',
+      theme: 'arcane',
+      narrator: 'Too chunky for that tunnel? Press the purple button.',
+      spawn: { x: 80, y: 545 },
+      solids: ROOM([
+        FLOOR(0, 1280),
+        LEDGE(560, 40, 60, 520), // Leaves a tiny 40px mouse-hole at y=560..600!
+        LEDGE(200, 460, 180, 24, { oneWay: true }),
+        LEDGE(840, 470, 200, 24, { oneWay: true })
+      ]),
+      buttons: [
+        { x: 274, y: 436, w: 32, h: 24, color: '#a78bfa', action: 'shrinkPlayer', label: 'TINY', text: 'SHRUNK!', say: 'So tiny! Zip right under the wall gap!' },
+        { x: 924, y: 446, w: 32, h: 24, color: '#6ef2b4', action: 'shrinkPlayer', label: 'GROW', text: 'NORMAL!' }
+      ],
+      keys: [{ x: 740, y: 555, id: 'k22', targetId: 'd22' }],
+      gem: { x: 940, y: 365 },
+      torches: TORCHES(150, 440, 800, 1140),
+      doors: [DOOR(1110, 514, { id: 'd22', locked: true, lockText: 'KEY!' })],
+      hints: H(
+        'That solid stone divider wall stops just 40px above the floor — too low for normal height.',
+        'Hit the purple TINY button on the left platform to shrink small enough to slide right under!',
+        'Climb to x=274 and press TINY → dash under the wall gap at x=560 → collect the Key → climb to press GROW & grab the Truth Gem → exit!'
+      )
+    },
+
+    // ==================== STAGE 23: Jump-Count Betrayal ====================
     {
       stage: 23,
-      title: 'Mirror, Mirror',
-      theme: 'arcane',
-      narrator: 'Your reflection actually does something useful for once.',
-      spawn: { x: 680, y: 396 },
+      title: 'Count Your Jumps',
+      theme: 'adventure',
+      narrator: 'I get cranky on your 4th jump. Try reaching the key efficiently.',
+      spawn: { x: 80, y: 545 },
       solids: ROOM([
-        FLOOR(0, 960),
-        { x: 468, y: 24, w: 24, h: 416 },
-        { x: 760, y: 220, w: 24, h: 220, id: 'gate23', style: 'gate' }
+        FLOOR(0, 1280),
+        LEDGE(260, 480, 180, 24, { oneWay: true }),
+        LEDGE(540, 390, 220, 24, { oneWay: true }),
+        LEDGE(860, 480, 180, 24, { oneWay: true })
       ]),
-      mirrorClones: [
-        { axisX: 480 }
+      spikes: [
+        { x: 460, y: 576, w: 120, h: 24, id: 'sp23', active: false }
       ],
-      plates: [
-        { x: 210, y: 432, w: 62, h: 8, targetId: 'gate23', action: 'open', latch: true, text: 'Nice teamwork, me!' }
+      triggers: [
+        { on: 'onJumpCount', count: 4, text: 'Jump #4! Floor spikes deployed because I felt spicy.', actions: [{ type: 'popSpikes', targetId: 'sp23' }, { type: 'gotcha' }] }
       ],
-      gem: { x: 560, y: 295 },
-      torches: TORCHES(220, 740),
-      doors: [DOOR(835, 372)],
+      keys: [{ x: 650, y: 345, id: 'k23', targetId: 'd23' }],
+      gem: { x: 650, y: 240 },
+      torches: TORCHES(150, 480, 820, 1140),
+      doors: [DOOR(1110, 514, { id: 'd23', locked: true, lockText: 'KEY!' })],
       hints: H(
-        'See the glowing blue clone mirroring every step you take across the center wall?',
-        'Walking LEFT sends your mirror clone RIGHT — and walking RIGHT sends it LEFT!',
-        'Walk RIGHT/LEFT so your blue clone steps onto the golden pressure plate at x=210 (left side) to permanently open your right-side gate. Then walk through to the exit!',
-        'Skip & Go to Next Stage'
+        'Watch out — your 4th jump triggers ground spikes in the middle of the floor!',
+        'Stay on the raised wooden bridges while crossing to the Key and exit.',
+        'Jump onto x=260 → jump to x=540 (grab Key & Truth Gem!) → jump right onto x=860 → drop cleanly past the spikes into the golden door.'
       )
     },
 
-    // ==================== STAGE 24 ====================
+    // ==================== STAGE 24: Gravity Flip Vault ====================
     {
       stage: 24,
-      title: 'The Honest Liar',
-      theme: 'adventure',
-      narrator: 'Three doors. Zero patience.',
-      spawn: { x: 66, y: 396 },
-      solids: ROOM([
-        FLOOR(0, 960),
-        { x: 28, y: 240, w: 120, h: 24 }
-      ]),
-      falseWalls: [{ x: 120, y: 264, w: 28, h: 100 }],
-      keys: [{ x: 72, y: 318, id: 'k24' }],
-      spikes: [{ x: 590, y: 418, w: 64, h: 22, decoy: true }],
-      doors: [
-        DOOR(340, 372, { decoy: true, fakeText: 'NOPE!' }),
-        DOOR(520, 372, { decoy: true, fakeText: 'CARDBOARD!' }),
-        DOOR(810, 372, { locked: true, id: 'd24', lockText: 'FIND KEY' })
-      ],
-      gem: { x: 72, y: 195 },
-      torches: TORCHES(220, 480, 780),
-      hints: H(
-        'The first two doors are flat decoys, and the third golden door is locked.',
-        'Where’s the key? Check the shimmering wall section right near the LEFT side!',
-        'Jump up left through the shimmering wall at x=120 to grab the real Key (and top Truth Gem!), then walk straight across the wobbly foam spikes to unlock the far-right door.',
-        'Skip & Go to Next Stage'
-      )
-    },
-
-    // ==================== STAGE 25 ====================
-    {
-      stage: 25,
-      title: 'Arrow Ballet',
-      theme: 'adventure',
-      narrator: 'Try dancing! It won’t help, but it’s funny.',
-      spawn: { x: 64, y: 396 },
-      solids: ROOM([FLOOR(0, 960)]),
-      boxes: [{ x: 190, y: 398, w: 42, h: 42 }],
-      plates: [{ x: 370, y: 432, w: 58, h: 8, targetId: 'sh25b', action: 'disable', latch: true, text: 'Lower shooter jammed!' }],
-      shooters: [
-        { x: 904, y: 406, dir: 'left', interval: 1.5, delay: 0.3, speed: 350, id: 'sh25b' },
-        { x: 904, y: 332, dir: 'left', interval: 2.3, delay: 1.0, speed: 320 }
-      ],
-      gem: { x: 610, y: 270 },
-      torches: TORCHES(180, 480, 800),
-      doors: [DOOR(820, 372)],
-      hints: H(
-        'The golden floor plate turns off the dangerous lower arrow-shooter.',
-        'Push the crate in front of you to shield against arrows while moving it onto the plate!',
-        'Push the crate right onto the plate at x=370 to shut off the bottom shooter, then simply walk under the high arrows (jump for the Truth Gem between shots!) to reach the door.',
-        'Skip & Go to Next Stage'
-      )
-    },
-
-    // ==================== STAGE 26 ====================
-    {
-      stage: 26,
-      title: 'Ghost & Lantern',
+      title: 'Ceiling Vault',
       theme: 'arcane',
-      darkness: 0.52,
-      narrator: 'Turn out the light and even the shadows get confused.',
-      spawn: { x: 66, y: 396 },
+      narrator: 'Floor is overrated. Walk on my chandelier ceiling!',
+      spawn: { x: 80, y: 545 },
       solids: ROOM([
-        FLOOR(0, 960),
-        { x: 360, y: 360, w: 120, h: 20, oneWay: true }
-      ]),
-      ghosts: [
-        { x: 620, y: 310, speed: 88, radius: 700, shyInDark: false }
-      ],
-      lanternSecrets: [
-        { x: 460, y: 416, w: 96, h: 24, kind: 'solidWhenOff' },
-        { x: 580, y: 380, w: 96, h: 24, kind: 'solidWhenOff' }
-      ],
-      gem: { x: 420, y: 295 },
-      torches: TORCHES(150, 820),
-      doors: [DOOR(820, 372)],
-      hints: H(
-        'Keep your lantern ON while staring at the ghost to freeze it — or flip it OFF to cross the dark blue bridges.',
-        'The ghost will chase when your lantern is off OR your back is turned, so jump cleanly onto the upper ledge first!',
-        'Jump up at x=360 for the Truth Gem while facing the ghost, then sprint right to the exit — briefly look back once after turning off the lantern to jump over the bridge if needed.',
-        'Skip & Go to Next Stage'
-      )
-    },
-
-    // ==================== STAGE 27 ====================
-    {
-      stage: 27,
-      title: 'Button Avalanche',
-      theme: 'adventure',
-      narrator: 'Three shiny buttons! Only one isn’t a prank.',
-      spawn: { x: 66, y: 396 },
-      solids: ROOM([
-        FLOOR(0, 960),
-        { x: 220, y: 340, w: 90, h: 20, oneWay: true },
-        { x: 420, y: 340, w: 90, h: 20, oneWay: true },
-        { x: 620, y: 340, w: 90, h: 20, oneWay: true },
-        { x: 760, y: 200, w: 28, h: 240, id: 'gate27', style: 'gate' }
-      ]),
-      buttons: [
-        { x: 249, y: 316, w: 32, h: 24, decoy: true, fakeEffect: 'confetti', fakeText: 'YAY?' },
-        { x: 449, y: 316, w: 32, h: 24, decoy: true, fakeEffect: 'say', say: 'That one just adjusts my ego. Try the right ledge!', fakeText: 'NOPE' },
-        { x: 649, y: 316, w: 32, h: 24, targetId: 'gate27', action: 'open', text: 'REAL!' }
-      ],
-      gem: { x: 465, y: 220 },
-      torches: TORCHES(180, 480, 810),
-      doors: [DOOR(820, 372)],
-      hints: H(
-        'Two of the three buttons are slightly crooked matte orange decoys.',
-        'Check the rightmost platform — its button is straight and glossy red!',
-        'Skip the first two decoy buttons (grab the Truth Gem high above the middle ledge!), press the glossy red button at x=649 to open the gate, and exit.',
-        'Skip & Go to Next Stage'
-      )
-    },
-
-    // ==================== STAGE 28 ====================
-    {
-      stage: 28,
-      title: 'The Missing Gear',
-      theme: 'arcane',
-      narrator: 'Gate mechanism broken! If only you had a spare Settings Gear...',
-      spawn: { x: 66, y: 396 },
-      solids: ROOM([
-        FLOOR(0, 960),
-        { x: 680, y: 180, w: 30, h: 260, id: 'gate28', style: 'gate' }
-      ]),
-      settingsTricks: [
-        { kind: 'missingGear', x: 540, y: 376, w: 46, h: 46, targetId: 'gate28' }
-      ],
-      signs: [{ x: 260, y: 418, label: 'GEAR?', text: 'MISSING GEAR! Have you checked your actual Settings menu? Seriously!' }],
-      gem: { x: 410, y: 295 },
-      torches: TORCHES(160, 480, 820),
-      doors: [DOOR(820, 372)],
-      hints: H(
-        'Notice the dashed empty Gear slot in front of the golden gate?',
-        'This puzzle breaks the fourth wall! Open the game’s Settings menu (top-right gear button or Start/Pause).',
-        'Inside Settings, tap the pulsing golden Gear icon to borrow it, close Settings, and walk your Explorer right into the dashed Gear slot at x=540 to open the gate!',
-        'Skip & Go to Next Stage'
-      )
-    },
-
-    // ==================== STAGE 29 ====================
-    {
-      stage: 29,
-      title: 'Shhh, Sleeping Guard',
-      theme: 'adventure',
-      narrator: 'He hates loud games. Actually, ANY sound wakes him up!',
-      spawn: { x: 66, y: 396 },
-      solids: ROOM([
-        FLOOR(0, 960),
-        { x: 480, y: 24, w: 120, h: 300 }
-      ]),
-      settingsTricks: [
-        { kind: 'muteGuard', x: 518, y: 384, w: 46, h: 56, guardText: 'TOO LOUD! Turn SFX Volume down to 0 in Settings!' }
-      ],
-      gem: { x: 320, y: 290 },
-      torches: TORCHES(160, 420, 810),
-      doors: [DOOR(820, 372)],
-      hints: H(
-        'The angry guard blocks the entire hallway and shoves you back every time.',
-        'Listen to his complaint! He says it’s too loud — check your Settings menu!',
-        'Open Settings and drag the SFX Volume slider all the way to 0. The guard falls fast asleep (Zzz), letting you stroll right past him to the exit!',
-        'Skip & Go to Next Stage'
-      )
-    },
-
-    // ==================== STAGE 30 ====================
-    {
-      stage: 30,
-      title: 'The Floating Title',
-      theme: 'arcane',
-      narrator: 'This chasm is 100% impossible. Unless you stand on the UI.',
-      spawn: { x: 66, y: 396 },
-      solids: ROOM([
-        FLOOR(0, 210),
-        FLOOR(740, 220)
-      ]),
-      hudTricks: [
-        { kind: 'titlePlatform', x: 280, y: 376, w: 170, h: 34, text: 'STAGE 30: UNREACHABLE' },
-        { kind: 'hintBlock', x: 510, y: 356, w: 165, h: 34, text: 'TOTALLY NOT A FLOOR' }
-      ],
-      gem: { x: 478, y: 248 },
-      torches: TORCHES(130, 820),
-      doors: [DOOR(815, 372)],
-      hints: H(
-        'Two glowing framed HUD text boxes are hovering over the bottomless pit.',
-        'Those UI banners are physically solid platforms!',
-        'Jump onto the "STAGE 30: UNREACHABLE" banner, leap to "TOTALLY NOT A FLOOR" (grab the Truth Gem above!), and hop onto the right ledge exit.',
-        'Skip & Go to Next Stage'
-      )
-    },
-
-    // ==================== STAGE 31 ====================
-    {
-      stage: 31,
-      title: 'Ice & Arrows',
-      theme: 'adventure',
-      narrator: 'Slippery floors meet pointy wood. Peak castle engineering.',
-      spawn: { x: 60, y: 396 },
-      solids: ROOM([
-        FLOOR(0, 170),
-        { x: 170, y: 440, w: 560, h: 100, ice: true },
-        FLOOR(730, 230)
-      ]),
-      shooters: [
-        { x: 904, y: 406, dir: 'left', interval: 2.1, delay: 0.4, speed: 310 }
-      ],
-      springs: [
-        { x: 440, y: 422, w: 46, h: 18, power: 680 }
-      ],
-      gem: { x: 463, y: 215 },
-      torches: TORCHES(140, 470, 830),
-      doors: [DOOR(820, 372)],
-      hints: H(
-        'Low arrows zip right across the shiny ice floor.',
-        'Time your jump over the arrow — the teal spring launches you high above the firing line!',
-        'Wait for an arrow to pass, glide across the ice, use the teal spring at x=440 to snag the Truth Gem high up, and land past the shooter straight into the exit.',
-        'Skip & Go to Next Stage'
-      )
-    },
-
-    // ==================== STAGE 32 ====================
-    {
-      stage: 32,
-      title: 'Double Box Express',
-      theme: 'adventure',
-      narrator: 'Two boxes. One hallway. Maximum cardio.',
-      spawn: { x: 60, y: 396 },
-      solids: ROOM([
-        FLOOR(0, 960),
-        { x: 710, y: 220, w: 28, h: 220, id: 'gate32', style: 'gate' }
-      ]),
-      boxes: [
-        { x: 170, y: 398, w: 40, h: 40 },
-        { x: 240, y: 398, w: 40, h: 40 }
-      ],
-      plates: [
-        { x: 520, y: 432, w: 60, h: 8, targetId: 'gate32', action: 'open', latch: true, text: 'Click! Gate open.' }
-      ],
-      shooters: [
-        { x: 904, y: 406, dir: 'left', interval: 1.65, delay: 0.4, speed: 340 }
-      ],
-      gem: { x: 550, y: 300 },
-      torches: TORCHES(180, 490, 820),
-      doors: [DOOR(820, 372)],
-      hints: H(
-        'The arrow-shooter fires steadily across the pressure plate.',
-        'Push the front box forward as a shield until it lands right on the golden plate!',
-        'Push the rightmost crate onto the plate at x=520 to latch the gate open while blocking arrows, jump for the Truth Gem, and jog through the open gate.',
-        'Skip & Go to Next Stage'
-      )
-    },
-
-    // ==================== STAGE 33 ====================
-    {
-      stage: 33,
-      title: 'Gravity Gauntlet',
-      theme: 'arcane',
-      narrator: 'Up, down, up, down... try not to get dizzy.',
-      spawn: { x: 62, y: 396 },
-      solids: ROOM([
-        FLOOR(0, 290),
-        FLOOR(650, 310),
-        { x: 28, y: 24, w: 904, h: 36 },
-        { x: 350, y: 250, w: 240, h: 24 }
+        FLOOR(0, 380), FLOOR(920, 360),
+        LEDGE(480, 310, 280, 28, { moss: true })
       ]),
       gravityZones: [
-        { x: 190, y: 260, w: 80, h: 180, dir: -1 },
-        { x: 670, y: 60, w: 80, h: 210, dir: 1 }
+        { x: 240, y: 380, w: 100, h: 220, dir: -1 },
+        { x: 960, y: 40, w: 120, h: 240, dir: 1 }
       ],
       spikes: [
-        { x: 420, y: 228, w: 80, h: 22, dir: 'up' },
-        { x: 420, y: 60, w: 64, h: 22, dir: 'down', decoy: true }
+        { x: 520, y: 40, w: 100, h: 24, dir: 'down', decoy: true }
       ],
-      gem: { x: 452, y: 120 },
-      torches: TORCHES(160, 480, 820),
-      doors: [DOOR(820, 372)],
+      keys: [{ x: 620, y: 120, id: 'k24', targetId: 'd24' }],
+      gem: { x: 760, y: 120 },
+      torches: TORCHES(160, 620, 1120),
+      doors: [DOOR(1110, 514, { id: 'd24', locked: true, lockText: 'KEY!' })],
       hints: H(
-        'Step into the purple ▲ zone to flip to the ceiling, and the green ▼ zone to drop back.',
-        'The ceiling spikes are wobbly foam decoys! You can bounce straight through them.',
-        'Walk into the left ▲ gravity zone, breeze across the ceiling past the foam spikes to grab the Truth Gem, and drop through the right ▼ zone beside the exit.',
-        'Skip & Go to Next Stage'
+        'Enter the purple ▲ zone to flip straight up to the ceiling!',
+        'The ceiling spikes are soft wobbly foam decoys — walk right over them to grab the Key and Truth Gem.',
+        'Walk into the ▲ gravity zone at x=240 → cross upside-down past the foam spikes grabbing the Key & Gem → hit the green ▼ zone at x=960 to drop right beside the unlocked door.'
       )
     },
 
-    // ==================== STAGE 34 ====================
+    // ==================== STAGE 25: Fourth-Wall Stage Banner Drops the Key! ====================
     {
-      stage: 34,
-      title: 'The Hall of Everything Lies',
+      stage: 25,
+      title: 'Headbonk the UI',
       theme: 'arcane',
-      narrator: 'Everything you learned so far... all lying at once!',
-      spawn: { x: 62, y: 396 },
+      narrator: 'No key anywhere! Totally softlocked. Don’t jump into that UI banner.',
+      spawn: { x: 80, y: 545 },
       solids: ROOM([
-        FLOOR(0, 960),
-        { x: 180, y: 295, w: 28, h: 65 },
-        { x: 28, y: 275, w: 180, h: 24 },
-        { x: 215, y: 358, w: 64, h: 20, oneWay: true }
+        FLOOR(0, 1280),
+        LEDGE(460, 480, 180, 24, { oneWay: true })
       ]),
-      falseWalls: [{ x: 180, y: 360, w: 28, h: 80 }],
-      keys: [{ x: 80, y: 396, decoy: true }, { x: 80, y: 235, id: 'k34' }],
-      mimics: [{ x: 430, y: 410, mimic: true }],
-      spikes: [{ x: 560, y: 418, w: 96, h: 22, decoy: true }],
-      ghosts: [{ x: 700, y: 320, speed: 78, radius: 420 }],
-      doors: [
-        DOOR(330, 372, { decoy: true, fakeText: 'FAKE!' }),
-        DOOR(820, 372, { locked: true, lockText: 'REAL KEY!' })
+      hudBlocks: [
+        { id: 'hb25', x: 420, y: 345, w: 280, h: 46, text: 'STAGE 25: NO KEY HERE', dropsKey: true }
       ],
-      gem: { x: 608, y: 295 },
-      torches: TORCHES(160, 480, 820),
+      banners: BANNERS(160, 620, 1080),
+      torches: TORCHES(150, 460, 800, 1140),
+      gem: { x: 560, y: 235 },
+      doors: [DOOR(1110, 514, { id: 'd25', locked: true, lockText: 'NO KEY?' })],
       hints: H(
-        'Ignore the mimic chest, the painted door, and the suspiciously pale pink decoy key!',
-        'The real golden Key is up on the high left ledge — jump through/above the shimmering wall.',
-        'Collect the real Key above x=80 (jump from the left ledge), cross the foam spikes (grab the Truth Gem!), stare down the shy ghost briefly, and unlock the far-right door.',
-        'Skip & Go to Next Stage'
+        'Look at the glowing framed HUD banner hovering above the middle ledge: "STAGE 25: NO KEY HERE".',
+        'Jump straight up and head-bonk the bottom of that HUD banner like a classic mystery block!',
+        'Hop onto the middle ledge (x=460, y=480) → jump UP into the "STAGE 25" banner to knock the hidden golden Key straight out (plus jump over it for the Truth Gem!) → unlock the door!'
       )
     },
 
-    // ==================== STAGE 35 ====================
+    // ==================== STAGE 26: Dropping Pause Icon Stepping Stone ====================
     {
-      stage: 35,
-      title: 'Royal Warm-Up',
+      stage: 26,
+      title: 'Pause for a Platform',
+      theme: 'arcane',
+      narrator: 'That chasm is absurd. Pull the lever and borrow my Pause block.',
+      spawn: { x: 80, y: 545 },
+      solids: ROOM([
+        FLOOR(0, 320), FLOOR(960, 320),
+        LEDGE(120, 470, 160, 24, { oneWay: true })
+      ]),
+      hudBlocks: [
+        { id: 'pause26', x: 540, y: 90, w: 200, h: 44, text: '⏸ PAUSE BLOCK', active: true }
+      ],
+      levers: [
+        { x: 200, y: 448, id: 'lv26', label: 'DROP UI', actions: [{ type: 'hudInteract', targetId: 'pause26', drop: true }, { type: 'say', text: 'Dropped the Pause icon into the pit for you!' }] }
+      ],
+      springs: [{ x: 260, y: 582, w: 48, h: 18, power: 780 }],
+      keys: [{ x: 640, y: 420, id: 'k26', targetId: 'd26' }],
+      gem: { x: 640, y: 310 },
+      torches: TORCHES(150, 1140),
+      doors: [DOOR(1110, 514, { id: 'd26', locked: true, lockText: 'KEY!' })],
+      hints: H(
+        'Notice the floating "⏸ PAUSE BLOCK" stuck up near the ceiling at x=540?',
+        'Pull the brass lever on the left ledge to drop it cleanly down as a bridge across the abyss!',
+        'Pull the lever at x=200 → wait for the PAUSE BLOCK to slam down at y=480 → leap onto it (grab Key & Truth Gem!) → jump right to the unlocked door.'
+      )
+    },
+
+    // ==================== STAGE 27: Settings Trick — Mute the Noisy Guard ====================
+    {
+      stage: 27,
+      title: 'Shhh, Check Settings',
       theme: 'adventure',
-      narrator: 'Throne room is next door. Try not to trip on the welcome mat.',
-      spawn: { x: 58, y: 396 },
+      narrator: 'This guard won’t nap for standing still. Silence the ACTUAL game!',
+      spawn: { x: 80, y: 545 },
       solids: ROOM([
-        FLOOR(0, 170),
-        { x: 290, y: 410, w: 130, h: 130, ice: true },
-        FLOOR(740, 220),
-        { x: 680, y: 210, w: 28, h: 160 },
-        { x: 560, y: 340, w: 100, h: 20 }
+        FLOOR(0, 1280),
+        LEDGE(640, 40, 140, 440),
+        GATE(800, 480, 120, 'g27')
       ]),
-      crumble: [
-        { x: 185, y: 428, w: 88, h: 24, delay: 0.4, respawn: 2.2 }
+      settingsTricks: [
+        { kind: 'muteGuard', x: 682, y: 526, w: 54, h: 74, targetId: 'g27', guardText: 'TOO LOUD!! Open Settings and mute SFX or Music Volume to 0!' }
       ],
-      lanternSecrets: [
-        { x: 438, y: 390, w: 100, h: 22, kind: 'solidWhenOff' }
-      ],
-      falseWalls: [
-        { x: 680, y: 370, w: 28, h: 70 }
-      ],
-      shooters: [
-        { x: 904, y: 332, dir: 'left', interval: 2.2, delay: 0.6, speed: 300 }
-      ],
-      gem: { x: 610, y: 270 },
-      torches: TORCHES(120, 460, 820),
-      doors: [DOOR(820, 372)],
+      keys: [{ x: 340, y: 420, id: 'k27', targetId: 'd27' }],
+      gem: { x: 960, y: 410 },
+      torches: TORCHES(150, 440, 960, 1140),
+      doors: [DOOR(1110, 514, { id: 'd27', locked: true, lockText: 'KEY!' })],
       hints: H(
-        'Four mini-tricks in a row: crumble slab → ice → dark lantern bridge → shimmering false wall!',
-        'Toggle your Lantern OFF when crossing x=438 so the blue bridge solidifies.',
-        'Cross the cracked slab onto ice, turn Lantern OFF to hop the blue bridge to the platform (x=560) for the Truth Gem, then dodge/duck the arrow and walk through the shimmering wall at x=680.',
-        'Skip & Go to Next Stage'
+        'Read what the shouting crimson guard says when you approach him!',
+        'This puzzle breaks the fourth wall — open the real in-game Settings menu (⚙ icon or Start button).',
+        'Grab the Key at x=340 → open Settings → drag SFX Volume (or Music Volume) to 0% to lull the guard to sleep and open the gate → walk past for the Truth Gem & exit!'
       )
     },
 
-    // ==================== STAGE 36 (BOSS!) ====================
+    // ==================== STAGE 28: Settings Trick — Borrow the Loose Gear! ====================
     {
-      stage: 36,
-      title: 'Boss: Sir Red Herring',
-      theme: 'boss',
-      narrator: 'Behold Sir Red Herring! Stomp his golden crown OR press his red buttons!',
-      spawn: { x: 80, y: 396 },
+      stage: 28,
+      title: 'The Missing Settings Gear',
+      theme: 'arcane',
+      narrator: 'Drawbridge broken! Maybe check if Settings has a spare gear lying around.',
+      spawn: { x: 80, y: 545 },
       solids: ROOM([
-        FLOOR(0, 960),
-        { x: 120, y: 335, w: 110, h: 20, oneWay: true },
-        { x: 730, y: 335, w: 110, h: 20, oneWay: true }
+        FLOOR(0, 420), FLOOR(860, 420),
+        BRIDGE(420, 600, 440, { id: 'br28', active: false })
       ]),
-      springs: [
-        { x: 250, y: 422, w: 46, h: 18, power: 710 },
-        { x: 660, y: 422, w: 46, h: 18, power: 710 }
+      settingsTricks: [
+        { kind: 'missingGear', x: 330, y: 528, w: 56, h: 56, targetId: 'br28', unlockDoor: true }
       ],
-      spikes: [
-        { x: 420, y: 418, w: 96, h: 22, decoy: true }
+      signs: [{ x: 210, y: 576, label: 'GEAR?', text: 'Broken bridge! Open Settings — a golden Gear is loose in there!' }],
+      gem: { x: 640, y: 420 },
+      torches: TORCHES(160, 1120),
+      doors: [DOOR(1110, 514, { id: 'd28', locked: true, lockText: 'FIX BRIDGE' })],
+      hints: H(
+        'See the dashed golden Gear socket in front of the missing bridge?',
+        'Open the real in-game Settings menu — there’s a glowing pulsing "Take Gear" button inside!',
+        'Open Settings → tap "⚙ Take Gear" → close Settings → walk your Explorer into the dashed Gear socket at x=330 to build the bridge & unlock the door → jump for the Truth Gem and exit!'
+      )
+    },
+
+    // ==================== STAGE 29: Settings Trick — Hidden Gravity Switch ====================
+    {
+      stage: 29,
+      title: 'Settings Controls Gravity',
+      theme: 'arcane',
+      narrator: 'No gravity button in this room! Good thing Settings is lying to you.',
+      spawn: { x: 80, y: 545 },
+      solids: ROOM([
+        FLOOR(0, 1280),
+        LEDGE(540, 260, 120, 340) // Tall wall blocking ground path!
+      ]),
+      settingsTricks: [
+        { kind: 'settingsGravity' }
+      ],
+      signs: [{ x: 260, y: 576, label: 'WALL?', text: 'Way too tall! Check your Settings menu for "Castle Gravity"...' }],
+      keys: [{ x: 600, y: 120, id: 'k29', targetId: 'd29' }],
+      gem: { x: 860, y: 120 },
+      torches: TORCHES(150, 440, 860, 1140),
+      doors: [DOOR(1110, 514, { id: 'd29', locked: true, lockText: 'TOP KEY' })],
+      hints: H(
+        'That stone pillar wall is way too tall to jump over normally.',
+        'Open Settings — a secret "🙃 Castle Gravity" checkbox appeared right inside!',
+        'Open Settings → check "Castle Gravity" ON to float to the ceiling → collect the Key & Truth Gem above the wall → open Settings & uncheck it to drop straight down to the unlocked door!'
+      )
+    },
+
+    // ==================== STAGE 30: Fake "YOU DIED — Retry" Screen (Retry IS the Exit!) ====================
+    {
+      stage: 30,
+      title: 'Connection Lost to Reality',
+      theme: 'ghost',
+      narrator: 'Careful! Touching the trapdoor triggers a total, permanent fake death.',
+      spawn: { x: 80, y: 545 },
+      solids: ROOM([
+        FLOOR(0, 1280),
+        LEDGE(360, 470, 220, 24, { oneWay: true })
+      ]),
+      banners: BANNERS(160, 620, 1080),
+      torches: TORCHES(150, 480, 820, 1140),
+      buttons: [
+        { x: 454, y: 446, w: 32, h: 24, color: '#ff5e73', label: 'CRASH?', text: 'OH NO!', action: 'fakeDeath' }
+      ],
+      gem: { x: 760, y: 410 },
+      doors: [DOOR(1110, 514, { id: 'd30', locked: true, lockText: 'ERROR 404' })],
+      hints: H(
+        'The golden door says "ERROR 404" — you can’t leave through the door at all!',
+        'Look at the red button labeled "CRASH?" on the middle platform.',
+        'Grab the Truth Gem at x=760 first, then press the "CRASH?" button to trigger the fake "YOU DIED" screen — tap "Retry" to escape straight to Stage 31!'
+      )
+    },
+
+    // ==================== STAGE 31: Mirror Clone Double-Button Room ====================
+    {
+      stage: 31,
+      title: 'Teamwork With Myself',
+      theme: 'arcane',
+      narrator: 'Your blue reflection copies every step across the hall. Sync up!',
+      spawn: { x: 840, y: 545 },
+      solids: ROOM([
+        FLOOR(0, 1280),
+        LEDGE(620, 40, 40, 560),
+        GATE(1020, 360, 240, 'g31')
+      ]),
+      mirrorClones: [{ axisX: 640 }],
+      plates: [
+        { x: 250, y: 592, w: 72, h: 8, targetId: 'g31', action: 'open', latch: true, text: 'Mirror clone opened your gate!' }
       ],
       buttons: [
-        { x: 159, y: 311, w: 32, h: 24, targetId: 'BOSS', action: 'hurtBoss', text: 'BONK!', cooldown: 1.5 },
-        { x: 769, y: 311, w: 32, h: 24, targetId: 'BOSS', action: 'hurtBoss', text: 'BONK!', cooldown: 1.5 }
+        { x: 380, y: 576, w: 32, h: 24, targetId: 'd31', action: 'unlockDoor', text: 'SYNCED!' }
+      ],
+      gem: { x: 760, y: 410 },
+      torches: TORCHES(220, 1020),
+      doors: [DOOR(1110, 514, { id: 'd31', locked: true, lockText: 'SYNC!' })],
+      hints: H(
+        'Every step RIGHT sends your blue mirror clone LEFT across the center dividing wall.',
+        'Walk RIGHT until your clone hits both the red button (unlocks door) and the golden plate (opens gate)!',
+        'Walk RIGHT across x=880 → x=1000 so your clone triggers both the button and pressure plate on the left → jump for the Truth Gem → exit right!'
+      )
+    },
+
+    // ==================== STAGE 32: Time-Echo Past Self Holds the Switch! ====================
+    {
+      stage: 32,
+      title: 'Echo of Your Past Mistake',
+      theme: 'ghost',
+      narrator: 'Stand on the switch, press Restart (↻), and let your past ghost hold it!',
+      spawn: { x: 80, y: 545 },
+      solids: ROOM([
+        FLOOR(0, 1280),
+        GATE(960, 360, 240, 'g32'),
+        LEDGE(200, 480, 180, 24, { oneWay: true })
+      ]),
+      timeEcho: true,
+      plates: [
+        { x: 256, y: 592, w: 72, h: 8, targetId: 'g32', action: 'open', holdOnly: true, text: 'Gate open while someone stands here!' }
+      ],
+      levers: [
+        { x: 290, y: 458, id: 'lv32', targetId: 'd32', action: 'unlockDoor', label: 'UNLOCK' }
+      ],
+      gem: { x: 640, y: 415 },
+      torches: TORCHES(150, 560, 1100),
+      doors: [DOOR(1110, 514, { id: 'd32', locked: true, lockText: 'ECHO' })],
+      hints: H(
+        'The iron gate closes the second you step off the golden floor plate at x=256.',
+        'This room records your previous run! Stand on the golden plate for a few seconds, then hit Restart (↻).',
+        'Climb up to pull the UNLOCK lever first → stand on the golden plate (x=256) for ~5 seconds → tap Restart (↻) → watch your translucent Time-Echo ghost stand on the plate for you while you sprint right to the exit!'
+      )
+    },
+
+    // ==================== STAGE 33: Settings Brightness Secret Ink ====================
+    {
+      stage: 33,
+      title: 'Invisible Ink Bridge',
+      theme: 'ghost',
+      darkness: 0.45,
+      narrator: 'Bridge invisible? Crank Brightness WAY UP (or down!) in Settings.',
+      spawn: { x: 80, y: 545 },
+      solids: ROOM([
+        FLOOR(0, 260), FLOOR(960, 320),
+        LEDGE(310, 540, 260, 24, { id: 'ink33a', active: false }),
+        LEDGE(640, 480, 260, 24, { id: 'ink33b', active: false })
+      ]),
+      settingsTricks: [
+        { kind: 'settingsBrightness', targetId: 'ink33a' }
+      ],
+      triggers: [
+        { on: 'onSettingsChange', actions: [{ type: 'showPlatform', targetId: 'ink33a' }, { type: 'showPlatform', targetId: 'ink33b' }, { type: 'unlockDoor', targetId: 'd33' }] }
+      ],
+      gem: { x: 605, y: 360 },
+      torches: TORCHES(140, 1140),
+      doors: [DOOR(1110, 514, { id: 'd33', locked: true, lockText: 'BRIGHT!' })],
+      hints: H(
+        'There’s a huge empty pit — look at the faint dotted bridge outlines across it.',
+        'Open the real in-game Settings menu and adjust the Brightness slider!',
+        'Open Settings → slide Brightness up to 120%+ (or down below 55%) to reveal both secret ink bridges and unlock the door → jump across for the Truth Gem and exit!'
+      )
+    },
+
+    // ==================== STAGE 34: Gauntlet of Lies (Crushers + Fleeing Door + Foam!) ====================
+    {
+      stage: 34,
+      title: 'The Grand Deception',
+      theme: 'adventure',
+      narrator: 'Every trick in Castle 1... invited to the same dinner party.',
+      spawn: { x: 80, y: 545 },
+      solids: ROOM([
+        FLOOR(0, 1280),
+        LEDGE(200, 470, 180, 24, { oneWay: true }),
+        LEDGE(540, 350, 200, 24, { moss: true }),
+        LEDGE(880, 450, 180, 24, { oneWay: true })
+      ]),
+      spikes: [{ x: 410, y: 576, w: 120, h: 24, decoy: true }],
+      crushers: [{ x: 600, y: 120, w: 80, h: 64, targetY: 286, triggerDist: 90, autoReturn: true }],
+      mimics: [{ x: 260, y: 566, mimic: true }],
+      ghosts: [{ x: 960, y: 330, speed: 95, radius: 420 }],
+      keys: [{ x: 640, y: 305, id: 'k34', targetId: 'd34' }],
+      doors: [
+        DOOR(470, 514, { decoy: true, fakeText: 'NOPE!' }),
+        DOOR(1110, 514, { id: 'd34', locked: true, lockText: 'KEY!' })
+      ],
+      gem: { x: 960, y: 245 },
+      torches: TORCHES(150, 480, 820, 1140),
+      hints: H(
+        'Ignore the breathing floor mimic and the flat fake door at x=470.',
+        'Watch the cycling ceiling crusher above the center Key ledge, and stare down the ghost on the right.',
+        'Walk over the safe foam spikes → climb onto x=540, y=350 right after the crusher rises → grab the Key → hop right for the Truth Gem while glancing at the ghost → unlock the real door!'
+      )
+    },
+
+    // ==================== STAGE 35: Throne Room Antechamber ====================
+    {
+      stage: 35,
+      title: 'Before the Warden',
+      theme: 'ghost',
+      narrator: 'Four steps to the Boss Gate. Don’t blink, don’t slip, don’t rush.',
+      spawn: { x: 80, y: 545 },
+      solids: ROOM([
+        FLOOR(0, 260),
+        { x: 260, y: 600, w: 240, h: 120, ice: true },
+        FLOOR(740, 540),
+        LEDGE(540, 450, 140, 24, { oneWay: true }),
+        LEDGE(840, 350, 160, 24, { oneWay: true })
+      ]),
+      crumble: [{ x: 520, y: 600, w: 100, h: 28, delay: 0.4, respawn: 2.2 }, { x: 630, y: 600, w: 100, h: 28, delay: 0.4, respawn: 2.2 }],
+      shooters: [{ x: 1204, y: 556, dir: 'left', interval: 2.1, delay: 0.5, speed: 440 }],
+      falseWalls: [{ x: 960, y: 490, w: 32, h: 110 }],
+      keys: [{ x: 920, y: 305, id: 'k35', targetId: 'd35' }],
+      gem: { x: 610, y: 355 },
+      torches: TORCHES(150, 500, 820, 1140),
+      doors: [DOOR(1110, 514, { id: 'd35', locked: true, lockText: 'KEY!' })],
+      hints: H(
+        'Glide over the ice onto the upper center platform to avoid the crumbling bridge & arrow lane.',
+        'The stone wall pillar at x=960 shimmers subtly — it’s a false wall you can walk straight through!',
+        'Ice → jump to x=540 (grab Truth Gem!) → jump right to x=840 for the Key → drop safely behind an arrow → walk straight through the shimmering false wall into the Boss Gate!'
+      )
+    },
+
+    // ==================== STAGE 36: BOSS — THE LYING WARDEN ====================
+    {
+      stage: 36,
+      title: 'Boss: The Lying Warden',
+      theme: 'boss',
+      narrator: 'THE LYING WARDEN! Bait the 3 crushers onto his glowing Lie Crystals!',
+      spawn: { x: 90, y: 545 },
+      solids: ROOM([
+        FLOOR(0, 1280),
+        LEDGE(160, 440, 150, 24, { oneWay: true }),
+        LEDGE(970, 440, 150, 24, { oneWay: true })
+      ]),
+      banners: BANNERS(160, 440, 800, 1080),
+      torches: TORCHES(150, 420, 840, 1140),
+      springs: [
+        { x: 110, y: 582, w: 46, h: 18, power: 820 },
+        { x: 1090, y: 582, w: 46, h: 18, power: 820 }
+      ],
+      crushers: [
+        { x: 320, y: 120, w: 80, h: 64, targetY: 536, triggerDist: 95, autoReturn: true, restTime: 2.2 },
+        { x: 600, y: 120, w: 80, h: 64, targetY: 536, triggerDist: 95, autoReturn: true, restTime: 2.2 },
+        { x: 880, y: 120, w: 80, h: 64, targetY: 536, triggerDist: 95, autoReturn: true, restTime: 2.2 }
+      ],
+      crystals: [
+        { x: 360, y: 560 },
+        { x: 640, y: 560 },
+        { x: 920, y: 560 }
+      ],
+      ghosts: [{ x: 1020, y: 310, speed: 78, radius: 700 }],
+      shooters: [
+        { x: 40, y: 400, dir: 'right', interval: 4.0, delay: 1.5, speed: 380 },
+        { x: 1204, y: 400, dir: 'left', interval: 4.0, delay: 3.0, speed: 380 }
       ],
       boss: {
-        x: 520,
-        y: 348,
-        hp: 3,
-        name: 'Sir Red Herring',
-        title: 'Gatekeeper of Castle 1'
+        x: 590, y: 492, hp: 3,
+        name: 'The Lying Warden',
+        title: 'Lord of Castle 1'
       },
-      gem: { x: 478, y: 180 },
-      torches: TORCHES(150, 360, 600, 810),
-      doors: [DOOR(845, 372, { locked: true, id: 'bossDoor36', lockText: 'DEFEAT BOSS' })],
+      gem: { x: 640, y: 245 },
+      doors: [DOOR(1150, 514, { id: 'bossDoor36', locked: true, lockText: '3 CRYSTALS' })],
       hints: H(
-        'The foam spikes in the center are harmless! Watch the boss’s slam — it shoots two slow side arrows.',
-        'You can defeat Sir Red Herring either by stomping his glowing crown OR hitting the two high red BONK buttons!',
-        'Use the two teal springs to jump over his slams and grab the high Truth Gem, then hit the left/right platform buttons (or stomp his crown) 3 times to unlock the Grand Exit to Castle 2!',
-        'Skip & Go to Next Stage'
+        'Watch the 3 glowing pink Lie Crystals directly beneath the 3 giant ceiling crushers!',
+        'Run past each crystal and immediately step back — the crusher slams down and shatters it, hurting the Warden!',
+        'Bait all 3 crushers (at x=320, x=600, x=880) onto the crystals while jumping over the Warden’s side arrows and facing the shy ghost. Jump onto the middle crusher for the high Truth Gem, then exit through the Grand Gate!'
       )
     }
   ];
 
-  // Register Castle 1 cleanly into global registry
   window.TLC_CASTLES = window.TLC_CASTLES || [];
   window.TLC_CASTLES[0] = {
     id: 1,
     name: 'The Welcome Keep',
-    subtitle: 'Foam traps, lying signs & Sir Red Herring',
+    subtitle: 'Multi-floor lies, reactive traps & The Lying Warden',
     stageRange: '1–36',
     totalStages: 36,
     music: 'adventure',

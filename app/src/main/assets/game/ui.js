@@ -59,6 +59,7 @@ window.TLCUI = (function () {
     $('modal-hint').classList.add('hidden');
     $('modal-settings').classList.add('hidden');
     $('modal-clear').classList.add('hidden');
+    if ($('modal-fakedeath')) $('modal-fakedeath').classList.add('hidden');
     resetConfirm = false;
     $('btn-settings-reset').textContent = 'Reset Save';
     if (currentScreen === 'game') {
@@ -117,8 +118,8 @@ window.TLCUI = (function () {
       const gems = window.TLCStorage.countGemsInCastle(c.id);
       card.innerHTML = `
         <div class="castle-meta">
-          <span>CASTLE ${c.id} • STAGES ${c.stageRange}</span>
-          ${c.available ? '<span class="play-badge">PLAY</span>' : '<span class="coming-badge">COMING NEXT</span>'}
+          <span>CASTLE ${c.id} • ${c.stageRange}</span>
+          ${c.available ? '<span class="play-badge">PLAY</span>' : '<span class="coming-badge">LOCKED / NEXT</span>'}
         </div>
         <div class="castle-icon">${c.icon}</div>
         <div class="castle-name">${c.name}</div>
@@ -347,6 +348,13 @@ window.TLCUI = (function () {
     const showGear = currentScreen === 'game' && missingGearState.needed;
     $('settings-gear-box').classList.toggle('hidden', !showGear);
     $('settings-trick-tag').classList.toggle('hidden', !showGear);
+
+    // Show hidden Castle Gravity toggle when stage supports it!
+    const c = getCastle(activeCastleId);
+    const def = c && c.stages[activeStageNum - 1];
+    const hasGravTrick = Boolean(def && def.settingsTricks && def.settingsTricks.some(t => t.kind === 'settingsGravity'));
+    $('settings-gravity-row').classList.toggle('hidden', !hasGravTrick);
+    $('set-gravity').checked = Boolean(s.gravityInverted);
 
     // Superaccess creator jump menu
     const superOn = window.TLCStorage.isSuperaccess();
@@ -591,6 +599,15 @@ window.TLCUI = (function () {
       const s = window.TLCStorage.updateSettings({ brightness: v });
       window.TLCEngine.applySettings(s);
     });
+    $('set-gravity').addEventListener('change', (e) => {
+      const s = window.TLCStorage.updateSettings({ gravityInverted: e.target.checked });
+      window.TLCEngine.applySettings(s);
+    });
+    $('btn-fake-retry').addEventListener('click', () => {
+      $('modal-fakedeath').classList.add('hidden');
+      activeModal = null;
+      window.TLCEngine.completeFakeDeathEscape();
+    });
     $('set-touch').addEventListener('change', (e) => {
       window.TLCStorage.updateSettings({ touchControls: e.target.value });
       updateTouchVisibility();
@@ -675,6 +692,13 @@ window.TLCUI = (function () {
     }
   }
 
+  function showFakeDeath() {
+    activeModal = 'fakedeath';
+    window.TLCEngine.setPaused(true);
+    $('modal-fakedeath').classList.remove('hidden');
+    refreshFocusables();
+  }
+
   return {
     init,
     showScreen,
@@ -682,6 +706,7 @@ window.TLCUI = (function () {
     showNarrator,
     updateHud,
     showStageClear,
+    showFakeDeath,
     setMissingGearState: (st) => {
       missingGearState = st;
       $('hud-gear-carried').classList.toggle('hidden', !st.borrowed);

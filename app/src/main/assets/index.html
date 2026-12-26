@@ -182,6 +182,11 @@
           <input id="set-bright" class="tv-focus" type="range" min="35" max="135" value="100" />
         </div>
 
+        <div id="settings-gravity-row" class="setting-row setting-inline hidden">
+          <label for="set-gravity">🙃 Castle Gravity</label>
+          <input id="set-gravity" class="tv-focus" type="checkbox" />
+        </div>
+
         <div class="setting-row setting-inline">
           <label for="set-touch">Touch Controls</label>
           <select id="set-touch" class="tv-focus">
@@ -233,12 +238,26 @@
       </div>
     </div>
 
+    <!-- ==================== FAKE DEATH MODAL (Retry = Exit!) ==================== -->
+    <div id="modal-fakedeath" class="modal hidden">
+      <div class="modal-card glass-panel clear-card fake-death-card">
+        <div class="clear-crown">💀</div>
+        <div class="modal-kicker" style="color:#ff6b81">YOU DIED... OR DID YOU?</div>
+        <h3>Connection Lost to Reality</h3>
+        <p class="clear-quip">Oh no, you totally perished! Tap <strong>Retry</strong> to start all the way over. (Definitely not an exit.)</p>
+        <div class="modal-actions">
+          <button id="btn-fake-retry" class="btn btn-gold tv-focus">Retry</button>
+        </div>
+      </div>
+    </div>
+
   </div>
 
-  <!-- Load Order: Storage → Audio → Input → Engine → Castles (1-10) → UI → Main -->
+  <!-- Load Order: Storage → Audio → Input → Sprites → Engine → Castles (1-10) → UI → Main -->
   <script src="game/storage.js"></script>
   <script src="game/audio.js"></script>
   <script src="game/input.js"></script>
+  <script src="game/sprites.js"></script>
   <script src="game/engine.js"></script>
 
   <script src="game/castles/castle1.js"></script>

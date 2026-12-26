@@ -42,6 +42,9 @@
       },
       onMissingGearState(gs) {
         window.TLCUI.setMissingGearState(gs);
+      },
+      onFakeDeath() {
+        window.TLCUI.showFakeDeath();
       }
     });
 
